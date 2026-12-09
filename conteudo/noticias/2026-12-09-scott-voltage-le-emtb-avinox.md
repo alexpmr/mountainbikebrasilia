@@ -2,9 +2,9 @@
 titulo: "Scott lança nova Voltage, sua primeira e-MTB com motor Avinox"
 publicado: 2026-12-09T20:31:00-03:00
 assunto: equipamentos
-imagem: /imagens/noticias/2026-12-09-scott-voltage-le-emtb-avinox.svg
-imagem_alt: Ilustração de uma mountain bike elétrica com bateria integrada ao quadro numa trilha
-credito: "Ilustração: Mountain Bike Brasília"
+imagem: /imagens/noticias/2026-12-09-scott-voltage-le-emtb-avinox.jpg
+imagem_alt: Nova Scott Voltage, mountain bike elétrica, numa trilha
+credito: "Foto: Nathan Hughes/Scott Sports, via Mountain Bike Action"
 fonte: Mountain Bike Action
 fonte_url: https://mbaction.com/scott-launches-all-new-voltage-le-emtb/
 fonte_data: 9/12/2026

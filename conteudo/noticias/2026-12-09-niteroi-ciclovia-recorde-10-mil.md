@@ -2,9 +2,9 @@
 titulo: "Ciclovia de Niterói bate recorde nacional: 10 mil bicicletas em um dia"
 publicado: 2026-12-09T20:35:00-03:00
 assunto: mobilidade
-imagem: /imagens/noticias/2026-12-09-niteroi-ciclovia-recorde-10-mil.svg
-imagem_alt: Ilustração de uma ciclovia movimentada com vários ciclistas e um contador de bicicletas
-credito: "Ilustração: Mountain Bike Brasília"
+imagem: /imagens/noticias/2026-12-09-niteroi-ciclovia-recorde-10-mil.jpg
+imagem_alt: Ciclistas na ciclovia da Avenida Roberto Silveira, em Niterói
+credito: "Foto: Lucas Benevides/Divulgação, via Mobilize Brasil"
 fonte: Mobilize Brasil
 fonte_url: https://www.mobilize.org.br/noticias/14757/ciclovia-em-niteroi-bate-recorde-com-10-mil-viagens-em-um-dia.html
 fonte_data: 7/12/2026

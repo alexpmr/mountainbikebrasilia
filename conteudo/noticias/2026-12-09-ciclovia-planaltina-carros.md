@@ -2,9 +2,9 @@
 titulo: "Motoristas usam ciclovia em obras como atalho em Planaltina (DF)"
 publicado: 2026-12-09T20:33:00-03:00
 assunto: seguranca
-imagem: /imagens/noticias/2026-12-09-ciclovia-planaltina-carros.svg
-imagem_alt: Ilustração de uma ciclovia à beira de uma rodovia com um carro invadindo a faixa das bicicletas
-credito: "Ilustração: Mountain Bike Brasília"
+imagem: /imagens/noticias/2026-12-09-ciclovia-planaltina-carros.jpg
+imagem_alt: Moto circulando na ciclovia ainda em obras em Planaltina
+credito: "Imagem: reprodução/Balanço Geral DF (R7)"
 fonte: R7 / Balanço Geral DF
 fonte_url: https://noticias.r7.com/brasilia/balanco-geral-df/video/motoristas-usam-ciclovia-ainda-em-obras-como-atalho-em-planaltina-no-df-07122026/
 fonte_data: 7/12/2026

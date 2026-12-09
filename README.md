@@ -16,7 +16,7 @@ Mesma identidade visual (amarelo, logo, menu preto), mesmas URLs (`/AAAA/MM/DD/s
 ## Notícias novas e calendário (desde dez/2026)
 O arquivo antigo (2012–2013) não muda. Conteúdo novo fica em `conteudo/` e é aplicado por `python3 tools/novas.py` (só Python padrão, pode rodar várias vezes):
 - **Notícia**: `conteudo/noticias/AAAA-MM-DD-slug.md` → página em `/noticias/slug/` (slug não pode repetir um post antigo), bloco "Notícias do ciclismo" no topo da Home, bloco "Mais recentes" em `/noticias/`, lista completa em `/noticias/atuais/`, busca e sitemap.
-- **Imagem**: `imagens/noticias/<mesmo nome>.(jpg|svg)` (servida em `/imagens/noticias/`).
+- **Imagem**: foto da própria matéria em `imagens/noticias/<mesmo nome>.jpg` (ou SVG se não houver foto); o crédito vira link para a matéria (servida em `/imagens/noticias/`).
 - **Calendário**: `conteudo/calendario.json` → `/calendario/` (eventos ficam só no Calendário, não na Home). Eventos com data (ou `fim`) já passada somem sozinhos.
 
 Formato da notícia:
