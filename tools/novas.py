@@ -13,7 +13,7 @@ Pode rodar quantas vezes quiser (idempotente). Só Python 3 padrão.
 """
 import os, re, sys, json, html, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import calendario
+import calendario, escopo
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'https://www.mountainbikebrasilia.com.br'
@@ -136,9 +136,17 @@ def escreve(path, conteudo):
 def thumb(n):
     if n.get('imagem'): return f'<img src="{esc(n["imagem"])}" alt="" loading="lazy">'
     return '<span class="noimg" aria-hidden="true">MtBB</span>'
+def onde(n):
+    """'df' (Brasília/Distrito Federal) ou 'br' (resto do país e do mundo). Campo opcional `abrangencia: df|brasil` no cabeçalho vence a regra automática."""
+    a = (n.get('abrangencia') or '').lower()
+    if a in ('df', 'brasil', 'br'): return 'df' if a == 'df' else 'br'
+    import re as _re
+    t = n['titulo'] + ' ' + texto(n['corpo'])
+    return 'df' if len(_re.findall(escopo.CS, t)) + 2 * len(_re.findall(escopo.CS, n['titulo'])) >= 2 else 'br'
 def tags(n):
     return (f'<a class="tag tipo" href="/noticias/atuais/">Notícias</a>'
-            f'<span class="tag">{esc(ASSUNTOS[n["assunto"]])}</span>')
+            f'<span class="tag">{esc(ASSUNTOS[n["assunto"]])}</span>'
+            + ('<a class="tag df" href="/noticias/df/">Distrito Federal</a>' if onde(n) == 'df' else ''))
 def cartao(n, big=False, k=26):
     dt = n['publicado']
     return (f'<article class="item{" big" if big else ""}"><a class="th" href="{n["url"]}" tabindex="-1" aria-hidden="true">{thumb(n)}</a><div class="tx">'
@@ -253,6 +261,10 @@ def main():
                                    'Calendário de eventos, passeios, provas e campeonatos de ciclismo e mountain bike.', section='calendario'))
     injeta('/', bloco_home(ns, agenda), '<main id="conteudo">', ns, h1_arquivo='<h2 class="ptitle arq">Do arquivo do site (2012–2013)</h2>')
     injeta('/noticias/', bloco_noticias(ns), '<div class="list">', ns, antes_de=True)
+    for sl, alvo in (('df', 'df'), ('brasil', 'br')):
+        if os.path.exists(os.path.join(RAIZ, 'noticias', sl, 'index.html')):
+            sub = [n for n in ns if onde(n) == alvo]
+            injeta(f'/noticias/{sl}/', bloco_noticias(sub), '<div class="list">', ns, antes_de=True)
     busca(ns)
     sitemap([n['url'] for n in reversed(ns)] + extra)
     print(f'{len(ns)} notícias, {len(evs)} eventos futuros. OK')
