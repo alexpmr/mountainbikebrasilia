@@ -17,7 +17,7 @@ Mesma identidade visual (amarelo, logo, menu preto), mesmas URLs (`/AAAA/MM/DD/s
 O arquivo antigo (2012–2013) não muda. Conteúdo novo fica em `conteudo/` e é aplicado por `python3 tools/novas.py` (só Python padrão, pode rodar várias vezes):
 - **Notícia**: `conteudo/noticias/AAAA-MM-DD-slug.md` → página em `/noticias/slug/` (slug não pode repetir um post antigo), bloco "Notícias do ciclismo" no topo da Home, bloco "Mais recentes" em `/noticias/`, lista completa em `/noticias/atuais/`, busca e sitemap.
 - **Imagem**: `imagens/noticias/<mesmo nome>.(jpg|svg)` (servida em `/imagens/noticias/`).
-- **Calendário**: `conteudo/calendario.json` → `/calendario/` e quadro "Agenda" na Home. Eventos com data (ou `fim`) já passada somem sozinhos.
+- **Calendário**: `conteudo/calendario.json` → `/calendario/` (eventos ficam só no Calendário, não na Home). Eventos com data (ou `fim`) já passada somem sozinhos.
 
 Formato da notícia:
 ```
@@ -35,5 +35,5 @@ fonte_data: 9/12/2026
 Resumo próprio em 1 a 3 parágrafos (aceita **negrito**, *itálico*, [links](https://...) e listas com "- ").
 ```
 Evento em `calendario.json` → `proximos`: `data` (AAAA-MM-DD), `fim` (null ou última data), `quando`, `nome`, `tipo`, `local`, `detalhe`, `link`, `fonte`, `df` (true se for no DF), `incluido` (data de inclusão).
-Audax: `python3 tools/audax.py calendario-2027.md calendario-2026.md` (texto das páginas do Randonneurs Brasil) substitui os eventos `"grupo": "audax"`; eles aparecem numa lista compacta própria no Calendário e não entram no quadro Agenda da Home.
+Audax: `python3 tools/audax.py calendario-2027.md calendario-2026.md` (texto das páginas do Randonneurs Brasil) substitui os eventos `"grupo": "audax"`; eles aparecem numa lista compacta própria no Calendário.
 `gen.py` (que exige o dump antigo) preserva `conteudo/` e `imagens/` e chama `novas.py` no fim.

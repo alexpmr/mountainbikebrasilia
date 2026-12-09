@@ -152,13 +152,13 @@ def evmini(evs):
     return f'<section class="agenda"><h2>Agenda <a href="/calendario/">ver calendário completo ›</a></h2><ul>{li}</ul></section>'
 
 def bloco_home(ns, evs):
-    if not ns and not evs: return ''
+    if not ns: return ''
     top = ns[:13]
     h = '<section class="jornal"><h1 class="ptitle">Notícias do ciclismo</h1>'
     if top:
         h += '<div class="list">' + ''.join(cartao(n, big=(i == 0)) for i, n in enumerate(top)) + '</div>'
         h += '<p class="mais"><a href="/noticias/atuais/">Todas as notícias recentes ›</a></p>'
-    h += evmini(evs[:4]) + '</section>'
+    h += '</section>'
     return h
 def bloco_noticias(ns):
     if not ns: return ''
