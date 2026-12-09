@@ -328,7 +328,7 @@ def add_search(title, url, p, kind):
 def main():
     if os.path.exists(OUT):
         for n in os.listdir(OUT):
-            if n in ('.git', 'tools', 'README.md', '.gitignore'): continue
+            if n in ('.git', 'tools', 'README.md', '.gitignore', 'conteudo', 'imagens'): continue
             shutil.rmtree(os.path.join(OUT, n)) if os.path.isdir(os.path.join(OUT, n)) else os.remove(os.path.join(OUT, n))
     os.makedirs(OUT + '/assets', exist_ok=True)
     src = '/home/claude/build/assets/'
@@ -445,3 +445,4 @@ def tracklist():
     return ''.join(out)
 
 main()
+import novas; novas.main()  # notícias novas (conteudo/noticias) e calendário por cima do arquivo antigo

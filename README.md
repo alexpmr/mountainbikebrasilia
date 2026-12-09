@@ -11,3 +11,27 @@ Mesma identidade visual (amarelo, logo, menu preto), mesmas URLs (`/AAAA/MM/DD/s
 - **Notícias** reúne notícias, relatos, artigos e dicas (filtros por Tipo e por Assunto).
 - **Mídia** reúne Fotos (álbuns) e Vídeos (abas). /fotos/ e /videos/ redirecionam para /midia/.
 - Cada post tem um *Assunto* (ver `tools/classify.py`); páginas em /assunto/<slug>/.
+
+## Notícias novas e calendário (desde dez/2026)
+O arquivo antigo (2012–2013) não muda. Conteúdo novo fica em `conteudo/` e é aplicado por `python3 tools/novas.py` (só Python padrão, pode rodar várias vezes):
+- **Notícia**: `conteudo/noticias/AAAA-MM-DD-slug.md` → página em `/AAAA/MM/DD/slug/`, bloco "Notícias do ciclismo" no topo da Home, bloco "Mais recentes" em `/noticias/`, lista completa em `/noticias/atuais/`, busca e sitemap.
+- **Imagem**: `imagens/noticias/<mesmo nome>.(jpg|svg)` (servida em `/imagens/noticias/`).
+- **Calendário**: `conteudo/calendario.json` → `/calendario/` e quadro "Agenda" na Home. Eventos com data (ou `fim`) já passada somem sozinhos.
+
+Formato da notícia:
+```
+---
+titulo: "Título curto"
+publicado: 2026-12-10T07:20:00-03:00
+assunto: equipamentos        # competicoes, equipamentos, mobilidade, seguranca, eventos, dicas, viagens, cultura, mercado
+imagem: /imagens/noticias/2026-12-10-slug.svg   # opcional
+imagem_alt: Descrição da imagem
+credito: "Ilustração: Mountain Bike Brasília"
+fonte: Rebas
+fonte_url: https://link-da-materia
+fonte_data: 9/12/2026
+---
+Resumo próprio em 1 a 3 parágrafos (aceita **negrito**, *itálico*, [links](https://...) e listas com "- ").
+```
+Evento em `calendario.json` → `proximos`: `data` (AAAA-MM-DD), `fim` (null ou última data), `quando`, `nome`, `tipo`, `local`, `detalhe`, `link`, `fonte`, `df` (true se for no DF), `incluido` (data de inclusão).
+`gen.py` (que exige o dump antigo) preserva `conteudo/` e `imagens/` e chama `novas.py` no fim.
