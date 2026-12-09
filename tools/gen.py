@@ -81,16 +81,9 @@ def rel(u):
 
 # ---- anexos / miniaturas
 def attachment_thumb(aid):
+    # usa a imagem original (as miniaturas de 150px ficam borradas nos cartões)
     a = P.get(aid)
-    if not a: return None
-    full = rel(a['guid'])
-    mt = meta[aid].get('_wp_attachment_metadata')
-    if mt:
-        m = re.search(r's:4:"file";s:\d+:"([^"]+)"', mt)
-        t = re.search(r's:9:"thumbnail";a:\d+:\{s:4:"file";s:\d+:"([^"]+)"', mt)
-        if m and t:
-            return '/wp-content/uploads/' + os.path.dirname(m.group(1)) + '/' + t.group(1)
-    return full
+    return rel(a['guid']) if a else None
 def strip_tags(s):
     s = re.sub(r'\[/?[a-zA-Z_][^\]]*\]', ' ', s)
     s = re.sub(r'<(script|style)[^>]*>.*?</\1>', ' ', s, flags=re.S)
