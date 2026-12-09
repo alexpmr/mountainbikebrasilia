@@ -193,7 +193,7 @@ def pagina_noticia(n, ns, i):
     if n.get('imagem'):
         c = n.get('credito', '')
         cred = '' if not c else (f'<figcaption>{esc(c)}</figcaption>' if c.startswith('Ilustração') else
-                                 f'<figcaption><a href="{esc(n["fonte_url"])}" rel="noopener" target="_blank">{esc(c)}</a></figcaption>')
+                                 f'<figcaption><a href="{esc(n.get("credito_url") or n["fonte_url"])}" rel="noopener" target="_blank">{esc(c)}</a></figcaption>')
         fig = f'<figure class="capa"><img src="{esc(n["imagem"])}" alt="{esc(n.get("imagem_alt", ""))}">{cred}</figure>'
     fdata = f', {esc(n["fonte_data"])}' if n.get('fonte_data') else ''
     fonte = f'<p class="fonte">Fonte: <a href="{esc(n["fonte_url"])}" rel="noopener" target="_blank">{esc(n["fonte"])}{fdata}</a></p>'

@@ -2,9 +2,10 @@
 titulo: "Ciclista de Valparaíso de Goiás pedala até Ushuaia com prótese na perna"
 publicado: 2026-12-09T20:39:00-03:00
 assunto: viagens
-imagem: /imagens/noticias/2026-12-09-valparaiso-ciclista-protese-ushuaia.svg
-imagem_alt: Ilustração de um cicloturista com bagagem pedalando numa estrada entre montanhas nevadas
-credito: "Ilustração: Mountain Bike Brasília"
+imagem: /imagens/noticias/2026-12-09-valparaiso-ciclista-protese-ushuaia.jpg
+imagem_alt: Júnior Ferreira nas Cataratas do Iguaçu e ao lado da bicicleta carregada na Carretera Austral, no Chile
+credito: "Foto: Reprodução/Instagram, via Goiás em Pauta"
+credito_url: https://goiasempauta.com.br/goiano-completa-tres-meses-viajando-de-bicicleta-e-relata-desafios-para-chegar-ate-ushuaia-na-argentina/
 fonte: Mais Goiás
 fonte_url: https://www.maisgoias.com.br/cidades/entorno-do-df/com-uma-perna-amputada-goiano-percorre-7-mil-km-de-bicicleta-ate-o-fim-do-mundo/
 fonte_data: 9/12/2026

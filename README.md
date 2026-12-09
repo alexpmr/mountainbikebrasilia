@@ -27,7 +27,8 @@ publicado: 2026-12-10T07:20:00-03:00
 assunto: equipamentos        # competicoes, equipamentos, mobilidade, seguranca, eventos, dicas, viagens, cultura, mercado
 imagem: /imagens/noticias/2026-12-10-slug.svg   # opcional
 imagem_alt: Descrição da imagem
-credito: "Ilustração: Mountain Bike Brasília"
+credito: "Foto: Fulano, via Veículo"   # link vai para fonte_url
+credito_url: https://...   # opcional: quando a foto vem de outro site/banco de imagens
 fonte: Rebas
 fonte_url: https://link-da-materia
 fonte_data: 9/12/2026
