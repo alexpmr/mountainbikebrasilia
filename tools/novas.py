@@ -115,7 +115,7 @@ def layout(title, body, path, ns, desc='', og_img=None, section='', og_type='web
 <title>{esc(full)}</title><meta name="description" content="{desc}"><meta name="theme-color" content="#ffcc00">
 <link rel="canonical" href="{canon}"><link rel="icon" href="/assets/favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta property="og:title" content="{esc(full)}"><meta property="og:description" content="{desc}"><meta property="og:type" content="{og_type}"><meta property="og:url" content="{canon}">{img}
-<script>document.documentElement.className="js"</script><link rel="stylesheet" href="/assets/site.css"></head><body>
+<script>document.documentElement.className="js"</script><link rel="stylesheet" href="/assets/site.css?v=20261209b"></head><body>
 <a class="skip" href="#conteudo">Ir para o conteúdo</a>
 <div class="wrap"><header><a href="/" class="logo"><img src="/assets/logo.png" alt="Mountain Bike Brasília — Mountain bike and beer…"></a></header>
 <div class="bar"><button class="burger" aria-label="Abrir menu" aria-expanded="false">☰ Menu</button><nav id="menu">{nav}</nav>
@@ -125,7 +125,7 @@ def layout(title, body, path, ns, desc='', og_img=None, section='', og_type='web
 <div><a href="/noticias/">Notícias</a> · <a href="/tracklogs/">Trilhas</a> · <a href="/calendario/">Calendário</a> · <a href="/midia/">Mídia</a> · <a href="/contato/">Contato</a></div></div>
 <p>Copyright © Mountain Bike Brasília 2001–{datetime.date.today().year}</p></footer></div>
 <button class="totop" aria-label="Voltar ao topo" hidden>↑</button>
-<script src="/assets/lightbox.js" defer></script><script src="/assets/site.js" defer></script></body></html>'''
+<script src="/assets/lightbox.js?v=20261209b" defer></script><script src="/assets/site.js?v=20261209b" defer></script></body></html>'''
 
 def escreve(path, conteudo):
     fp = os.path.join(RAIZ, path.strip('/'), 'index.html')

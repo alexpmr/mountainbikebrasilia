@@ -252,7 +252,7 @@ def layout(title, body, path, desc='', extra_head='', extra_body='', og_img=None
 <title>{esc(full_title)}</title><meta name="description" content="{desc}"><meta name="theme-color" content="#ffcc00">
 <link rel="canonical" href="{canon}"><link rel="icon" href="/assets/favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta property="og:title" content="{esc(full_title)}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:url" content="{canon}">{img}
-<script>document.documentElement.className="js"</script><link rel="stylesheet" href="/assets/site.css">{extra_head}</head><body>
+<script>document.documentElement.className="js"</script><link rel="stylesheet" href="/assets/site.css?v=20261209b">{extra_head}</head><body>
 <a class="skip" href="#conteudo">Ir para o conteúdo</a>
 <div class="wrap"><header><a href="/" class="logo"><img src="/assets/logo.png" alt="Mountain Bike Brasília — Mountain bike and beer…"></a></header>
 <div class="bar"><button class="burger" aria-label="Abrir menu" aria-expanded="false">☰ Menu</button><nav id="menu">{nav}</nav>
@@ -262,7 +262,7 @@ def layout(title, body, path, desc='', extra_head='', extra_body='', og_img=None
 <div><a href="/noticias/">Notícias</a> · <a href="/tracklogs/">Trilhas</a> · <a href="/calendario/">Calendário</a> · <a href="/midia/">Mídia</a> · <a href="/contato/">Contato</a></div></div>
 <p>Copyright © Mountain Bike Brasília 2001–{datetime.date.today().year}</p></footer></div>
 <button class="totop" aria-label="Voltar ao topo" hidden>↑</button>
-<script src="/assets/lightbox.js" defer></script><script src="/assets/site.js" defer></script>{extra_body}</body></html>'''
+<script src="/assets/lightbox.js?v=20261209b" defer></script><script src="/assets/site.js?v=20261209b" defer></script>{extra_body}</body></html>'''
 
 MISSING_IMG = ('logo-doe-bicicleta-rodas-da-paz-grande.jpg', 'Campanha-DoeBicicleta-Rodas-da-Paz-Sudoeste-Doadores-350x2251.jpg')
 def fixmedia(t):
