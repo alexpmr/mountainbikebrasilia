@@ -1,6 +1,8 @@
 ErrorDocument 404 /404.html
 Options -Indexes
 DirectoryIndex index.html
+RedirectMatch 301 ^/fotos/?$ /midia/#fotos
+RedirectMatch 301 ^/videos/?$ /midia/#videos
 <FilesMatch "^(README\.md|\.gitignore)$">
 Require all denied
 </FilesMatch>

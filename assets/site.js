@@ -1,0 +1,20 @@
+(function(){
+var bar=document.querySelector('.bar'),bg=document.querySelector('.burger');
+if(bg)bg.addEventListener('click',function(){var o=bar.classList.toggle('open');bg.setAttribute('aria-expanded',o)});
+var up=document.querySelector('.totop');
+if(up){up.addEventListener('click',function(){window.scrollTo({top:0})});
+ var t=function(){up.hidden=window.scrollY<600};window.addEventListener('scroll',t,{passive:true});t()}
+// abas de Mídia
+var tabs=document.querySelectorAll('.tabs a');
+if(tabs.length){
+ var show=function(n){if(n!=='fotos'&&n!=='videos')n='fotos';
+  tabs.forEach(function(a){a.classList.toggle('on',a.dataset.tab===n)});
+  document.querySelectorAll('.tab').forEach(function(s){s.classList.toggle('on',s.id===n)})};
+ tabs.forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();history.replaceState(null,'','#'+a.dataset.tab);show(a.dataset.tab)})});
+ show(location.hash.slice(1));window.addEventListener('hashchange',function(){show(location.hash.slice(1))});
+}
+// filtro das trilhas
+var tf=document.getElementById('tf');
+if(tf)tf.addEventListener('input',function(){var q=tf.value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+ document.querySelectorAll('.tracks li').forEach(function(li){var s=li.textContent.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');li.style.display=s.indexOf(q)<0?'none':''})});
+})();

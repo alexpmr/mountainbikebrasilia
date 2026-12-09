@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Gera o site estatico do Mountain Bike Brasilia a partir do dump do WordPress (dump.json)."""
-import json, re, os, html, shutil, collections, datetime, php_unserialize
+import json, re, os, html, shutil, collections, datetime, php_unserialize, classify
 
 OUT = '/home/claude/mountainbikebrasilia'
 BASE = 'https://www.mountainbikebrasilia.com.br'
@@ -24,6 +24,7 @@ for r in d['mt_term_relationships']:
     t = tax.get(r['term_taxonomy_id'])
     if t and t['taxonomy'] == 'category':
         post_cats[r['object_id']].append(terms[t['term_id']])
+TOPIC = {p['ID']: classify.classify(p, {c['slug'] for c in post_cats.get(p['ID'], [])}) for p in posts}
 CATS = {c['term_id']: c for c in d['mt_terms'] if any(t['term_id'] == c['term_id'] and t['taxonomy'] == 'category' for t in d['mt_term_taxonomy'])}
 
 # ---- galerias
@@ -49,6 +50,17 @@ def post_path(p):
     y, m, dd = p['post_date'][:10].split('-')
     return f"/{y}/{m}/{dd}/{p['post_name']}/"
 def cat_path(c): return f"/category/{c['slug']}/"
+NEWS_SLUGS = ['noticias', 'trilhas-e-rumos', 'artigos', 'dicas-e-truques']   # tudo isso vira "Notícias"
+CAT_LABEL = {'trilhas-e-rumos': 'Relatos', 'dicas-e-truques': 'Dicas'}
+def catname(c): return CAT_LABEL.get(c['slug'], c['name'])
+def post_section(p):
+    sl = {c['slug'] for c in post_cats.get(p['ID'], [])}
+    if sl & set(NEWS_SLUGS): return 'noticias'
+    if sl & {'trilhas', 'cicloviagens'}: return 'trilhas'
+    return 'noticias'
+def yt_id(p):
+    m = re.search(r'(?:youtube(?:-nocookie)?\.com/(?:embed/|v/|watch\?[^"\s]*?v=)|youtu\.be/)([A-Za-z0-9_-]{11})', p['post_content'])
+    return m.group(1) if m else None
 URL_BY_ID = {p['ID']: post_path(p) for p in posts}
 URL_BY_ID.update({p['ID']: page_path(p) for p in pages})
 GAL_URL = {}
@@ -59,6 +71,8 @@ for g in d['mt_ngg_gallery']:
 MISSING_GPX = {'efgoyaz_2013_1_dia.gpx', 'efgoyaz_2013_2_dia.gpx', 'efgoyaz_2013_3_dia.gpx'}
 
 def esc(s): return html.escape(s or '', quote=True)
+def fdatetime(s):
+    return fdate(s) + ' às ' + s[11:16].replace(':', 'h')
 def fdate(s):
     y, m, dd = map(int, s[:10].split('-'))
     return f"{dd} de {MESES[m-1]} de {y}"
@@ -136,7 +150,7 @@ def album_html(aid):
         n = len(PICS.get(gid, []))
         inner = f'{img}<span class="t">{esc(g["title"] or g["name"])}</span><span class="n">{n} fotos</span>'
         cards.append(f'<a class="card" href="{url}">{inner}</a>' if url else f'<span class="card">{inner}</span>')
-    return f'<div class="album">{"".join(cards)}</div>'
+    return f'<div class="album">{"".join(cards)}</div>' if cards else ''
 
 def gpx_html(url):
     url = rel(url)
@@ -169,33 +183,58 @@ def render(content):
     c = re.sub(r'https?://(www\.)?mountainbikebrasilia\.com\.br/\?p=(\d+)', lambda m: URL_BY_ID.get(m.group(2), '/'), c)
     c = re.sub(r'https?://(www\.)?mountainbikebrasilia\.com\.br/\?page_id=(\d+)', lambda m: URL_BY_ID.get(m.group(2), '/'), c)
     c = re.sub(r'https?://(www\.)?mountainbikebrasilia\.com\.br/\?cat=(\d+)', lambda m: cat_path(CATS[m.group(2)]) if m.group(2) in CATS else '/', c)
+    c = re.sub(r'(<iframe[^>]*\ssrc=["\'])http://', r'\1https://', c)
     c = rel_all(c)
+    c = re.sub(r'<a [^>]*href="(?:/nextgen-attach_to_post/|/wp-admin/)[^"]*"[^>]*>(.*?)</a>', r'\1', c, flags=re.S)
     c = re.sub(r'(<img\b)(?![^>]*\bloading=)', r'\1 loading="lazy"', c)
     c = re.sub(r'\s(width|height)="\d+"', '', c)  # CSS controla tamanho
     return c
 def rel_all(c): return re.sub(r'https?://(www\.)?mountainbikebrasilia\.com\.br', '', c)
 
 # ---- layout
-MENU = [('Home', '/'), ('Quem somos', '/quem-somos/'), ('Relatos', '/category/trilhas-e-rumos/'), ('Artigos', '/category/artigos/'),
-        ('Trilhas', '/tracklogs/'), ('Fotos', '/fotos/'), ('Vídeos', '/videos/'), ('Notícias', '/category/noticias/'), ('Contato', '/contato/')]
-def layout(title, body, path, desc='', extra_head='', extra_body='', og_img=None):
-    nav = ''.join(f'<a href="{u}"{" class=on" if (u == path or (u != "/" and path.startswith(u))) else ""}>{esc(n)}</a>' for n, u in MENU)
+MENU = [('Home', '/', 'home'), ('Quem somos', '/quem-somos/', 'quem'), ('Notícias', '/noticias/', 'noticias'),
+        ('Trilhas', '/tracklogs/', 'trilhas'), ('Mídia', '/midia/', 'midia'), ('Contato', '/contato/', 'contato')]
+def section_of(path):
+    if path == '/': return 'home'
+    if path.startswith('/noticias/') or any(path.startswith(f'/category/{x}/') for x in NEWS_SLUGS): return 'noticias'
+    if path.startswith('/tracklogs/') or path.startswith('/category/trilhas/') or path.startswith('/category/cicloviagens/'): return 'trilhas'
+    if path.startswith('/midia/') or path.startswith('/fotos/'): return 'midia'
+    if path.startswith('/quem-somos/'): return 'quem'
+    if path.startswith('/contato/'): return 'contato'
+    return ''
+RECENT = posts[:7]
+def sidebar():
+    rec = ''.join(f'<li><a href="{post_path(p)}">{esc(p["post_title"])}</a><small>{fdate(p["post_date"])}</small></li>' for p in RECENT)
+    return ('<aside class="side"><section><h3>Pesquisar</h3><form class="sf" action="/busca/" method="get" role="search"><input name="q" type="search" placeholder="Buscar no site" aria-label="Buscar no site"><button>Buscar</button></form></section>'
+            '<section><h3>Explorar</h3><ul class="links"><li><a href="/noticias/">Notícias, relatos e artigos</a></li><li><a href="/tracklogs/">Trilhas e tracklogs (GPX)</a></li>'
+            '<li><a href="/midia/#fotos">Álbuns de fotos</a></li><li><a href="/midia/#videos">Vídeos</a></li><li><a href="/quem-somos/">Quem somos</a></li></ul></section>'
+            f'<section><h3>Mais recentes</h3><ul class="recent">{rec}</ul></section></aside>')
+def crumbs(items):
+    return '<nav class="crumbs" aria-label="Você está em">' + ' <span>›</span> '.join(f'<a href="{u}">{esc(n)}</a>' if u else f'<span>{esc(n)}</span>' for n, u in items) + '</nav>'
+def layout(title, body, path, desc='', extra_head='', extra_body='', og_img=None, section=None, side=True):
+    sec = section if section is not None else section_of(path)
+    nav = ''.join(f'<a href="{u}"{" class=on aria-current=page" if k == sec else ""}>{esc(n)}</a>' for n, u, k in MENU)
     full_title = 'Mountain Bike Brasília' if path == '/' else f'{title} « Mountain Bike Brasília'
     desc = esc(desc or 'Mountain bike e cicloturismo em Brasília: trilhas, tracklogs, relatos, fotos e notícias.')
     canon = BASE + path
     img = f'<meta property="og:image" content="{BASE}{esc(og_img)}">' if og_img and og_img.startswith('/') else ''
+    main = f'<div class="cols"><main id="conteudo">{body}</main>{sidebar()}</div>' if side else f'<main id="conteudo" class="solo">{body}</main>'
     return f'''<!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{esc(full_title)}</title><meta name="description" content="{desc}">
+<title>{esc(full_title)}</title><meta name="description" content="{desc}"><meta name="theme-color" content="#ffcc00">
 <link rel="canonical" href="{canon}"><link rel="icon" href="/assets/favicon.ico">
 <meta property="og:title" content="{esc(full_title)}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:url" content="{canon}">{img}
-<link rel="stylesheet" href="/assets/site.css">{extra_head}</head><body>
+<script>document.documentElement.className="js"</script><link rel="stylesheet" href="/assets/site.css">{extra_head}</head><body>
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
 <div class="wrap"><header><a href="/" class="logo"><img src="/assets/logo.png" alt="Mountain Bike Brasília — Mountain bike and beer…"></a></header>
-<nav>{nav}</nav>
-<main>{body}</main>
-<footer><form class="sf" action="/busca/" method="get"><label for="q">PESQUISAR</label><input id="q" name="q" type="search" placeholder="Buscar no site"><button>Buscar</button></form>
+<div class="bar"><button class="burger" aria-label="Abrir menu" aria-expanded="false">☰ Menu</button><nav id="menu">{nav}</nav>
+<form class="nsf" action="/busca/" method="get" role="search"><input name="q" type="search" placeholder="Buscar…" aria-label="Buscar no site"></form></div>
+{main}
+<footer><div class="fcols"><div><strong>Mountain Bike Brasília</strong><br>Pedais, trilhas e cicloviagens desde 2001.</div>
+<div><a href="/noticias/">Notícias</a> · <a href="/tracklogs/">Trilhas</a> · <a href="/midia/">Mídia</a> · <a href="/contato/">Contato</a></div></div>
 <p>Copyright © Mountain Bike Brasília 2001–{datetime.date.today().year}</p></footer></div>
-<script src="/assets/lightbox.js" defer></script>{extra_body}</body></html>'''
+<button class="totop" aria-label="Voltar ao topo" hidden>↑</button>
+<script src="/assets/lightbox.js" defer></script><script src="/assets/site.js" defer></script>{extra_body}</body></html>'''
 
 MISSING_IMG = ('logo-doe-bicicleta-rodas-da-paz-grande.jpg', 'Campanha-DoeBicicleta-Rodas-da-Paz-Sudoeste-Doadores-350x2251.jpg')
 def fixmedia(t):
@@ -212,29 +251,55 @@ def write(path, content):
 GPX_ASSETS = ('<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">',
               '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><script src="/assets/gpx.js" defer></script>')
 
-def item_html(p):
+def topic_url(k): return '/tracklogs/' if k == 'trilhas' else f'/assunto/{k}/'
+def tags_html(p):
+    tipos = [c for c in post_cats.get(p['ID'], []) if c['slug'] != 'destaques']
+    out = ''.join(f'<a class="tag tipo" href="{cat_path(c)}">{esc(catname(c))}</a>' for c in tipos)
+    k = TOPIC.get(p['ID'])
+    if k: out += f'<a class="tag" href="{topic_url(k)}">{esc(classify.NOME[k])}</a>'
+    return out
+def meta_html(p):
+    dt = p['post_date']
+    return f'<p class="meta"><time datetime="{dt[:10]}T{dt[11:16]}">{fdatetime(dt)}</time></p><p class="tags">{tags_html(p)}</p>'
+def item_html(p, big=False):
     th = post_thumb(p)
-    img = f'<a class="th" href="{post_path(p)}"><img src="{esc(th)}" alt="" loading="lazy"></a>' if th else ''
-    cats = ', '.join(f'<a href="{cat_path(c)}">{esc(c["name"])}</a>' for c in post_cats.get(p['ID'], []) if c['slug'] != 'destaques')
-    return (f'<article class="item">{img}<div><h2><a href="{post_path(p)}">{esc(p["post_title"])}</a></h2>'
-            f'<p class="meta">{fdate(p["post_date"])}{" · " + cats if cats else ""}</p><p>{esc(excerpt(p))}</p>'
-            f'<p><a class="more" href="{post_path(p)}">…Leia mais</a></p></div></article>')
+    img = f'<img src="{esc(th)}" alt="" loading="lazy">' if th else '<span class="noimg" aria-hidden="true">MtBB</span>'
+    dt = p['post_date']
+    return (f'<article class="item{" big" if big else ""}"><a class="th" href="{post_path(p)}" tabindex="-1" aria-hidden="true">{img}</a><div class="tx">'
+            f'<p class="meta"><time datetime="{dt[:10]}T{dt[11:16]}">{fdatetime(dt)}</time></p>'
+            f'<h2><a href="{post_path(p)}">{esc(p["post_title"])}</a></h2>'
+            f'<p class="ex">{esc(excerpt(p, 38 if big else 26))}</p><p class="tags">{tags_html(p)}</p></div></article>')
 
-def paginate(title, items, base, desc=''):
+def pager_html(i, total, base):
+    def href(n): return base if n == 1 else f'{base}page/{n}/'
+    cur = i + 1
+    nums = sorted({1, 2, total - 1, total} | set(range(cur - 2, cur + 3)))
+    nums = [n for n in nums if 1 <= n <= total]
+    parts, last = [], 0
+    for n in nums:
+        if n - last > 1: parts.append('<span class="gap">…</span>')
+        parts.append(f'<span class="cur" aria-current="page">{n}</span>' if n == cur else f'<a href="{href(n)}">{n}</a>')
+        last = n
+    prev = f'<a class="pn" href="{href(cur-1)}" rel="prev">‹ Mais novas</a>' if cur > 1 else ''
+    nxt = f'<a class="pn" href="{href(cur+1)}" rel="next">Mais antigas ›</a>' if cur < total else ''
+    return f'<nav class="pager" aria-label="Paginação">{prev}{"".join(parts)}{nxt}</nav>'
+
+def chips_html(active):
+    tipos = [('/noticias/', 'Todas'), ('/category/noticias/', 'Notícias'), ('/category/trilhas-e-rumos/', 'Relatos'), ('/category/artigos/', 'Artigos'), ('/category/dicas-e-truques/', 'Dicas')]
+    assuntos = [(topic_url(k), n) for k, n in classify.ASSUNTOS if k != 'trilhas']
+    row = lambda lab, items: f'<div class="chips"><span class="lab">{lab}</span>' + ''.join(f'<a href="{u}"{" class=on" if u == active else ""}>{esc(n)}</a>' for u, n in items) + '</div>'
+    return row('Tipo', tipos) + row('Assunto', assuntos)
+
+def paginate(title, items, base, desc='', intro='', chips='', hero=False, section=None):
     total = max(1, -(-len(items) // PER_PAGE))
     for i in range(total):
         chunk = items[i*PER_PAGE:(i+1)*PER_PAGE]
         path = base if i == 0 else f'{base}page/{i+1}/'
-        nav = ''
-        if total > 1:
-            links = []
-            for n in range(1, total + 1):
-                href = base if n == 1 else f'{base}page/{n}/'
-                links.append(f'<span class="cur">{n}</span>' if n == i+1 else f'<a href="{href}">{n}</a>')
-            nav = '<div class="pager">Página: ' + ' '.join(links) + '</div>'
-        head = f'<h1 class="ptitle">{esc(title)}</h1>' if base != '/' else ''
-        body = head + ''.join(item_html(p) for p in chunk) + nav
-        write(path, layout(title if i == 0 else f'{title} — página {i+1}', body, path, desc))
+        nav = pager_html(i, total, base) if total > 1 else ''
+        head = f'<h1 class="ptitle">{esc(title)}</h1>' if base != '/' else '<h1 class="ptitle">Últimas publicações</h1>'
+        cards = ''.join(item_html(p, big=(hero and i == 0 and j == 0)) for j, p in enumerate(chunk))
+        body = head + intro + chips + f'<div class="list">{cards}</div>' + nav + f'<p class="count">{len(items)} publicações · página {i+1} de {total}</p>'
+        write(path, layout(title if i == 0 else f'{title} — página {i+1}', body, path, desc, section=section))
 
 SEARCH = []
 def add_search(title, url, p, kind):
@@ -250,27 +315,39 @@ def main():
     for f in os.listdir(src): shutil.copy(src + f, OUT + '/assets/' + f)
 
     # posts
+    idx_by_topic = collections.defaultdict(list)
+    for i, p in enumerate(posts): idx_by_topic[TOPIC[p['ID']]].append(i)
     for i, p in enumerate(posts):
         body_html = render(p['post_content'])
         has_gpx = 'class="gpxmap"' in body_html
-        cats = ', '.join(f'<a href="{cat_path(c)}">{esc(c["name"])}</a>' for c in post_cats.get(p['ID'], []) if c['slug'] != 'destaques')
         newer = posts[i-1] if i > 0 else None
         older = posts[i+1] if i + 1 < len(posts) else None
-        pn = '<div class="prevnext">' + (f'<a href="{post_path(older)}">« {esc(older["post_title"])}</a>' if older else '<span></span>') + \
-             (f'<a href="{post_path(newer)}">{esc(newer["post_title"])} »</a>' if newer else '<span></span>') + '</div>'
-        body = f'<article class="post"><h1>{esc(p["post_title"])}</h1><p class="meta">{fdate(p["post_date"])}{" · " + cats if cats else ""}</p>{body_html}</article>{pn}'
+        pn = '<div class="prevnext">' + (f'<a class="pv" href="{post_path(older)}"><small>‹ Anterior</small>{esc(older["post_title"])}</a>' if older else '<span></span>') + \
+             (f'<a class="nx" href="{post_path(newer)}"><small>Próxima ›</small>{esc(newer["post_title"])}</a>' if newer else '<span></span>') + '</div>'
+        sec = post_section(p)
+        sec_name, sec_url = ('Trilhas', '/tracklogs/') if sec == 'trilhas' else ('Notícias', '/noticias/')
+        cr = crumbs([('Home', '/'), (sec_name, sec_url), (p['post_title'][:60] + ('…' if len(p['post_title']) > 60 else ''), None)])
+        near = sorted((j for j in idx_by_topic[TOPIC[p['ID']]] if j != i), key=lambda j: abs(j - i))[:4]
+        rel_html = ''
+        if near:
+            def rc(q):
+                th = post_thumb(q)
+                im = f'<img src="{esc(th)}" alt="" loading="lazy">' if th else '<span class="noimg" aria-hidden="true">MtBB</span>'
+                return f'<a class="rc" href="{post_path(q)}"><span class="rimg">{im}</span><span class="rt">{esc(q["post_title"])}</span><small>{fdate(q["post_date"])}</small></a>'
+            rel_html = '<section class="related"><h2>Leia também</h2><div class="rel">' + ''.join(rc(posts[j]) for j in sorted(near)) + '</div></section>'
+        body = f'{cr}<article class="post"><h1>{esc(p["post_title"])}</h1>{meta_html(p)}<div class="body">{body_html}</div></article>{rel_html}{pn}'
         ex, eb = GPX_ASSETS if has_gpx else ('', '')
-        write(post_path(p), layout(p['post_title'], body, post_path(p), excerpt(p, 30), ex, eb, post_thumb(p)))
+        write(post_path(p), layout(p['post_title'], body, post_path(p), excerpt(p, 30), ex, eb, post_thumb(p), section=sec))
         add_search(p['post_title'], post_path(p), p, fdate(p['post_date']))
 
     # paginas
     for p in pages:
-        if p['post_name'] in ('wpcareers', 'bicicletas-roubadas', 'busca'): continue
+        if p['post_name'] in ('wpcareers', 'bicicletas-roubadas', 'busca', 'fotos', 'videos'): continue
         path = page_path(p)
         c = p['post_content']
         if p['post_name'] == 'tracklogs':
             c = re.sub(r'<strong>Trilhas</strong>.*', '', c, flags=re.S)
-            body_html = render(c) + tracklist()
+            body_html = '<p>Tracklogs (arquivos GPX) e relatos de trilhas e cicloviagens em Brasília, Goiás e outras regiões. Abra o relato para ver o mapa e baixar o arquivo.</p><p><input id="tf" class="tfilter" type="search" placeholder="Filtrar trilhas pelo nome…" aria-label="Filtrar trilhas"></p>' + tracklist()
         elif p['post_name'] == 'contato':
             body_html = ('<p>Fale com o Mountain Bike Brasília pelo e-mail <a id="em" href="#">(ative o JavaScript para ver o endereço)</a>.</p>'
                          '<script>(function(){var u="alexpmr",h="gmail.com",a=document.getElementById("em");a.href="mailto:"+u+"@"+h;a.textContent=u+"@"+h})()</script>')
@@ -279,14 +356,47 @@ def main():
         else:
             body_html = render(c)
         if not strip_tags(body_html) and 'gallery' not in body_html and 'album' not in body_html: continue
-        write(path, layout(p['post_title'], f'<article class="post"><h1>{esc(p["post_title"])}</h1>{body_html}</article>', path, excerpt(p, 30)))
+        is_gal = 'class="gallery"' in body_html
+        cr = crumbs([('Home', '/'), ('Mídia', '/midia/#fotos'), (p['post_title'], None)]) if is_gal else ''
+        write(path, layout(p['post_title'], f'{cr}<article class="post"><h1>{esc(p["post_title"])}</h1><div class="body">{body_html}</div></article>', path, excerpt(p, 30), section=('midia' if is_gal else None), side=not is_gal))
         add_search(p['post_title'], path, p, 'Página')
 
-    # home + categorias
-    paginate('Home', posts, '/')
+    # home + categorias + noticias + assuntos
+    paginate('Home', posts, '/', hero=True, section='home')
+    news = [p for p in posts if post_section(p) == 'noticias']
+    intro_n = '<p class="lead">Notícias, relatos de pedais, artigos e dicas — tudo em um só lugar. Use os filtros para navegar por tipo ou por assunto.</p>'
+    paginate('Notícias', news, '/noticias/', 'Notícias, relatos, artigos e dicas sobre mountain bike e ciclismo.', intro_n, chips_html('/noticias/'), section='noticias')
     for cid, c in CATS.items():
         items = [p for p in posts if any(x['term_id'] == cid for x in post_cats.get(p['ID'], []))]
-        if items: paginate(c['name'], items, cat_path(c))
+        if not items: continue
+        if c['slug'] in NEWS_SLUGS:
+            paginate(catname(c), items, cat_path(c), '', intro_n, chips_html(cat_path(c)), section='noticias')
+        else:
+            paginate(catname(c), items, cat_path(c), section=section_of(cat_path(c)))
+    ASSUNTO_DESC = {'competicoes': 'Resultados, campeonatos, Tour de France, Copa do Mundo, atletas e bastidores do esporte.',
+        'equipamentos': 'Lançamentos, testes, componentes, acessórios e tecnologia para quem pedala.',
+        'mobilidade': 'Ciclovias, políticas públicas, cidades e o uso da bicicleta como transporte.',
+        'seguranca': 'Acidentes, atropelamentos, furtos e segurança de quem pedala.',
+        'eventos': 'Passeios, bicicletadas, workshops, feiras e desafios.',
+        'dicas': 'Treino, saúde, manutenção e orientações para pedalar melhor.',
+        'viagens': 'Cicloturismo, travessias e relatos de viagem de bicicleta.',
+        'cultura': 'Arte, livros, filmes, design e curiosidades do mundo das bikes.',
+        'mercado': 'Empresas, lojas, impostos, vendas e negócios do setor.'}
+    for k, nome in classify.ASSUNTOS:
+        if k == 'trilhas': continue
+        items = [p for p in posts if TOPIC[p['ID']] == k]
+        if items: paginate(nome, items, topic_url(k), ASSUNTO_DESC[k], f'<p class="lead">{ASSUNTO_DESC[k]}</p>', chips_html(topic_url(k)), section='noticias')
+
+    # midia (fotos + videos)
+    fotos_pg = next(p for p in pages if p['post_name'] == 'fotos')
+    vids = [(p, yt_id(p)) for p in posts if yt_id(p)]
+    vcards = ''.join(f'<a class="vcard" href="{post_path(p)}"><span class="vimg"><img src="https://i.ytimg.com/vi/{y}/mqdefault.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true">▶</span></span><span class="vt">{esc(p["post_title"])}</span><small>{fdate(p["post_date"])}</small></a>' for p, y in vids)
+    mb = ('<h1 class="ptitle">Mídia</h1><div class="tabs" role="tablist"><a href="#fotos" data-tab="fotos" class="on">Fotos</a><a href="#videos" data-tab="videos">Vídeos</a></div>'
+          f'<section id="fotos" class="tab on"><h2>Álbuns de fotos</h2><p class="lead">Fotos de pedais, trilhas e eventos organizados por ano. Clique em um álbum para ver as imagens.</p>{re.sub(r'<h3>[^<]*</h3>\s*(?=<h3>|$)', '', render(fotos_pg["post_content"]).strip())}</section>'
+          f'<section id="videos" class="tab"><h2>Vídeos</h2><p class="lead">{len(vids)} postagens com vídeos incorporados. Clique para assistir na página da matéria.</p><div class="vgrid">{vcards}</div></section>')
+    write('/midia/', layout('Mídia — fotos e vídeos', mb, '/midia/', 'Álbuns de fotos e vídeos do Mountain Bike Brasília.', section='midia', side=False))
+    for old, tgt in (('/fotos/', '/midia/#fotos'), ('/videos/', '/midia/#videos')):
+        write(old, f'<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Mídia « Mountain Bike Brasília</title><link rel="canonical" href="{BASE}/midia/"><meta http-equiv="refresh" content="0; url={tgt}"><script>location.replace("{tgt}")</script></head><body><p>Esta página mudou para <a href="{tgt}">Mídia</a>.</p></body></html>')
 
     # busca, 404
     write('/busca/', layout('Busca', '<h1 class="ptitle">Busca</h1><form class="sf big" action="/busca/" method="get"><input name="q" type="search" id="bq" placeholder="Buscar no site" autofocus><button>Buscar</button></form><div id="res"></div>', '/busca/', '', '', '<script src="/assets/search.js" defer></script>'))
@@ -299,10 +409,10 @@ def main():
         if '.git' in root or '/assets' in root: continue
         if 'index.html' in files:
             u = root[len(OUT):] + '/'
-            if u != '/' and BASE + u not in urls and '/page/' not in u: urls.append(BASE + u)
+            if u not in ('/', '/fotos/', '/videos/') and BASE + u not in urls and '/page/' not in u: urls.append(BASE + u)
     open(OUT + '/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{esc(u)}</loc></url>' for u in urls) + '</urlset>')
     open(OUT + '/robots.txt', 'w').write(f'User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n')
-    open(OUT + '/.htaccess', 'w').write('ErrorDocument 404 /404.html\nOptions -Indexes\nDirectoryIndex index.html\n<FilesMatch "^(README\\.md|\\.gitignore)$">\nRequire all denied\n</FilesMatch>\n<IfModule mod_deflate.c>\nAddOutputFilterByType DEFLATE text/html text/css application/javascript application/json application/xml\n</IfModule>\n<IfModule mod_expires.c>\nExpiresActive On\nExpiresByType image/jpeg "access plus 1 year"\nExpiresByType image/png "access plus 1 year"\nExpiresByType text/css "access plus 1 month"\nExpiresByType application/javascript "access plus 1 month"\n</IfModule>\n')
+    open(OUT + '/.htaccess', 'w').write('ErrorDocument 404 /404.html\nOptions -Indexes\nDirectoryIndex index.html\nRedirectMatch 301 ^/fotos/?$ /midia/#fotos\nRedirectMatch 301 ^/videos/?$ /midia/#videos\n<FilesMatch "^(README\\.md|\\.gitignore)$">\nRequire all denied\n</FilesMatch>\n<IfModule mod_deflate.c>\nAddOutputFilterByType DEFLATE text/html text/css application/javascript application/json application/xml\n</IfModule>\n<IfModule mod_expires.c>\nExpiresActive On\nExpiresByType image/jpeg "access plus 1 year"\nExpiresByType image/png "access plus 1 year"\nExpiresByType text/css "access plus 1 month"\nExpiresByType application/javascript "access plus 1 month"\n</IfModule>\n')
     print('posts', len(posts), 'urls', len(urls))
 
 def tracklist():
