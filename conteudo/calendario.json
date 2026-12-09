@@ -57,19 +57,6 @@
    "fonte": "Bike do Sul"
   },
   {
-   "data": "2026-12-13",
-   "fim": null,
-   "quando": "Dom, 13 de dezembro de 2026",
-   "nome": "Pedal Alzira / Tapajós + Confraternização do Rebas",
-   "tipo": "Pedal do grupo Rebas",
-   "local": "Jardim Botânico – DF (encontro na Padaria Seleta, DF-140)",
-   "detalhe": "Pedal de encerramento do ano do grupo Rebas do Cerrado, com saída às 8h. Depois das trilhas, encontro de confraternização colaborativo às 12h na Chácara do Arquimedes.",
-   "link": "https://www.rebas.com.br/trilhas/alzira",
-   "fonte": "Rebas do Cerrado",
-   "df": true,
-   "incluido": "2026-12-09"
-  },
-  {
    "data": "2026-12-12",
    "fim": null,
    "quando": "Sáb, 12 de dezembro de 2026",
@@ -2741,6 +2728,34 @@
    "fonte": "Randonneurs Brasil",
    "df": false,
    "grupo": "audax",
+   "incluido": "2026-12-09"
+  },
+  {
+   "data": "2026-12-13",
+   "fim": null,
+   "quando": "Dom, 13 de dezembro de 2026",
+   "nome": "Alzira / Tapajós + Confraternização – Rebas",
+   "tipo": "Evento Especial (Rebas)",
+   "local": "Padaria Seleta (DF140) – DF",
+   "detalhe": "Evento especial do grupo Rebas do Cerrado, às 8h. Encerramento e Confraternização.",
+   "link": "https://www.rebas.com.br/trilhas/alzira",
+   "fonte": "Rebas do Cerrado",
+   "df": true,
+   "grupo": "rebas",
+   "incluido": "2026-12-09"
+  },
+  {
+   "data": "2026-12-13",
+   "fim": null,
+   "quando": "Dom, 13 de dezembro de 2026",
+   "nome": "Encontro de Confraternização – Rebas",
+   "tipo": "Evento Especial (Rebas)",
+   "local": "Chácara do Arquimedes – DF",
+   "detalhe": "Evento especial do grupo Rebas do Cerrado, às 12h. Será colaborativo e depois das trilhas.",
+   "link": "https://www.rebas.com.br/trilhas/encontro-de-confraternizacao",
+   "fonte": "Rebas do Cerrado",
+   "df": true,
+   "grupo": "rebas",
    "incluido": "2026-12-09"
   }
  ],
