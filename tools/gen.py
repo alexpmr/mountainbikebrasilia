@@ -9,6 +9,9 @@ MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto',
 
 d = json.load(open('/home/claude/build/dump.json'))
 P = {p['ID']: p for p in d['mt_posts']}
+for _p in P.values():  # correcao de autoria pedida pelo dono do site
+    for _k in ('post_content', 'post_excerpt'):
+        if _p.get(_k): _p[_k] = re.sub(r'(?i)(por\s+)Andr(?:é|e|&eacute;)\s+Ramos', lambda m: m.group(1) + 'Alex Rodrigues', _p[_k])
 pub = lambda p: p['post_status'] == 'publish'
 posts = sorted([p for p in d['mt_posts'] if p['post_type'] == 'post' and pub(p)], key=lambda p: p['post_date'], reverse=True)
 pages = [p for p in d['mt_posts'] if p['post_type'] == 'page' and pub(p)]
