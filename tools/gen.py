@@ -1,0 +1,308 @@
+#!/usr/bin/env python3
+"""Gera o site estatico do Mountain Bike Brasilia a partir do dump do WordPress (dump.json)."""
+import json, re, os, html, shutil, collections, datetime, php_unserialize
+
+OUT = '/home/claude/mountainbikebrasilia'
+BASE = 'https://www.mountainbikebrasilia.com.br'
+PER_PAGE = 10
+MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro']
+
+d = json.load(open('/home/claude/build/dump.json'))
+P = {p['ID']: p for p in d['mt_posts']}
+pub = lambda p: p['post_status'] == 'publish'
+posts = sorted([p for p in d['mt_posts'] if p['post_type'] == 'post' and pub(p)], key=lambda p: p['post_date'], reverse=True)
+pages = [p for p in d['mt_posts'] if p['post_type'] == 'page' and pub(p)]
+meta = collections.defaultdict(dict)
+for m in d['mt_postmeta']:
+    meta[m['post_id']][m['meta_key']] = m['meta_value']
+
+# ---- taxonomia
+terms = {t['term_id']: t for t in d['mt_terms']}
+tax = {t['term_taxonomy_id']: t for t in d['mt_term_taxonomy']}
+post_cats = collections.defaultdict(list)
+for r in d['mt_term_relationships']:
+    t = tax.get(r['term_taxonomy_id'])
+    if t and t['taxonomy'] == 'category':
+        post_cats[r['object_id']].append(terms[t['term_id']])
+CATS = {c['term_id']: c for c in d['mt_terms'] if any(t['term_id'] == c['term_id'] and t['taxonomy'] == 'category' for t in d['mt_term_taxonomy'])}
+
+# ---- galerias
+GAL = {g['gid']: g for g in d['mt_ngg_gallery']}
+PICS = collections.defaultdict(list)
+PICBY = {}
+for p in d['mt_ngg_pictures']:
+    PICBY[p['pid']] = p
+    if p['exclude'] != '1':
+        PICS[p['galleryid']].append(p)
+for k in PICS:
+    PICS[k].sort(key=lambda p: (int(p['sortorder'] or 0), int(p['pid'])))
+
+# ---- urls
+def page_path(p):
+    parts = [p['post_name']]
+    par = p['post_parent']
+    while par and par != '0' and par in P:
+        parts.append(P[par]['post_name']); par = P[par]['post_parent']
+    return '/' + '/'.join(reversed(parts)) + '/'
+def post_path(p):
+    y, m, dd = p['post_date'][:10].split('-')
+    return f"/{y}/{m}/{dd}/{p['post_name']}/"
+def cat_path(c): return f"/category/{c['slug']}/"
+URL_BY_ID = {p['ID']: post_path(p) for p in posts}
+URL_BY_ID.update({p['ID']: page_path(p) for p in pages})
+GAL_URL = {}
+for g in d['mt_ngg_gallery']:
+    pid = g['pageid']
+    if pid in URL_BY_ID: GAL_URL[g['gid']] = URL_BY_ID[pid]
+
+MISSING_GPX = {'efgoyaz_2013_1_dia.gpx', 'efgoyaz_2013_2_dia.gpx', 'efgoyaz_2013_3_dia.gpx'}
+
+def esc(s): return html.escape(s or '', quote=True)
+def fdate(s):
+    y, m, dd = map(int, s[:10].split('-'))
+    return f"{dd} de {MESES[m-1]} de {y}"
+def rel(u):
+    return re.sub(r'https?://(www\.)?mountainbikebrasilia\.com\.br', '', u or '')
+
+# ---- anexos / miniaturas
+def attachment_thumb(aid):
+    a = P.get(aid)
+    if not a: return None
+    full = rel(a['guid'])
+    mt = meta[aid].get('_wp_attachment_metadata')
+    if mt:
+        m = re.search(r's:4:"file";s:\d+:"([^"]+)"', mt)
+        t = re.search(r's:9:"thumbnail";a:\d+:\{s:4:"file";s:\d+:"([^"]+)"', mt)
+        if m and t:
+            return '/wp-content/uploads/' + os.path.dirname(m.group(1)) + '/' + t.group(1)
+    return full
+def strip_tags(s):
+    s = re.sub(r'\[/?[a-zA-Z_][^\]]*\]', ' ', s)
+    s = re.sub(r'<(script|style)[^>]*>.*?</\1>', ' ', s, flags=re.S)
+    s = re.sub(r'<[^>]+>', ' ', s)
+    return re.sub(r'\s+', ' ', html.unescape(s)).strip()
+def excerpt(p, n=45):
+    t = p['post_excerpt'] and strip_tags(p['post_excerpt']) or strip_tags(p['post_content'])
+    w = t.split(' ')
+    return ' '.join(w[:n]) + (' …' if len(w) > n else '')
+def post_thumb(p):
+    tid = meta[p['ID']].get('_thumbnail_id')
+    if tid:
+        t = attachment_thumb(tid)
+        if t: return t
+    m = re.search(r'<img[^>]+src="([^"]+)"', p['post_content'])
+    if m: return rel(m.group(1))
+    return None
+
+# ---- conteudo
+BLOCK = re.compile(r'^\s*<(p|div|h[1-6]|ul|ol|table|blockquote|figure|iframe|pre|script|hr|li|object|embed|form|section|!--)', re.I)
+def autop(t):
+    t = t.replace('\r\n', '\n').replace('\r', '\n').strip()
+    chunks = re.split(r'\n\s*\n', t)
+    out = []
+    for c in chunks:
+        c = c.strip()
+        if not c: continue
+        if BLOCK.match(c): out.append(c)
+        else: out.append('<p>' + c.replace('\n', '<br>\n') + '</p>')
+    return '\n'.join(out)
+
+def gallery_html(gid):
+    g = GAL.get(gid)
+    if not g: return ''
+    cells = []
+    for p in PICS.get(gid, []):
+        full = f"/{g['path']}/{p['filename']}"
+        th = f"/{g['path']}/thumbs/thumbs_{p['filename']}"
+        cap = esc(p['description'] or p['alttext'] or '')
+        cells.append(f'<a href="{esc(full)}" class="lb" data-g="g{gid}" title="{cap}"><img src="{esc(th)}" alt="{cap}" loading="lazy"></a>')
+    return f'<div class="gallery">{"".join(cells)}</div>'
+
+def album_html(aid):
+    al = next((a for a in d['mt_ngg_album'] if a['id'] == aid), None)
+    if not al: return ''
+    try: order = php_unserialize.loads(al['sortorder'])
+    except Exception: order = []
+    ids = [str(v) for v in (order.values() if isinstance(order, dict) else order)]
+    cards = []
+    for gid in ids:
+        g = GAL.get(gid)
+        if not g: continue
+        pv = PICBY.get(g['previewpic'])
+        fn = pv['filename'] if pv else (PICS[gid][0]['filename'] if PICS.get(gid) else None)
+        img = f'<img src="/{esc(g["path"])}/thumbs/thumbs_{esc(fn)}" alt="" loading="lazy">' if fn else ''
+        url = GAL_URL.get(gid)
+        n = len(PICS.get(gid, []))
+        inner = f'{img}<span class="t">{esc(g["title"] or g["name"])}</span><span class="n">{n} fotos</span>'
+        cards.append(f'<a class="card" href="{url}">{inner}</a>' if url else f'<span class="card">{inner}</span>')
+    return f'<div class="album">{"".join(cards)}</div>'
+
+def gpx_html(url):
+    url = rel(url)
+    if os.path.basename(url).lower() in MISSING_GPX: return ''
+    url = url.replace('tororo_new.gpx', 'tororo.gpx')
+    return (f'<div class="gpxmap" data-gpx="{esc(url)}"><div class="map"></div><div class="elev"></div>'
+            f'<p class="stats"></p><p class="dl"><a href="{esc(url)}" download>Baixar tracklog ({esc(os.path.basename(url))})</a></p></div>')
+
+def caption_sub(m):
+    attrs, inner = m.group(1), m.group(2)
+    al = re.search(r'align="(\w+)"', attrs)
+    img = re.search(r'(<a [^>]*>\s*)?<img[^>]*>(\s*</a>)?', inner, re.S)
+    if not img: return inner
+    tag = img.group(0)
+    text = inner.replace(tag, '', 1).strip()
+    cls = (al.group(1) if al else 'alignnone')
+    cap = f'<figcaption>{text}</figcaption>' if text else ''
+    return f'<figure class="wp-caption {cls}">{tag}{cap}</figure>'
+
+def render(content):
+    c = content
+    c = re.sub(r'\[caption([^\]]*)\](.*?)\[/caption\]', caption_sub, c, flags=re.S)
+    c = re.sub(r'\[nggallery id=["\']?(\d+)["\']?[^\]]*\]', lambda m: '\n\n' + gallery_html(m.group(1)) + '\n\n', c)
+    c = re.sub(r'\[album id=["\']?(\d+)["\']?[^\]]*\]', lambda m: '\n\n' + album_html(m.group(1)) + '\n\n', c)
+    c = re.sub(r'\[sgpx[^\]]*gpx=["\']([^"\']+)["\'][^\]]*\]', lambda m: '\n\n' + gpx_html(m.group(1)) + '\n\n', c)
+    c = re.sub(r'\[/?(poll|tubepress|WP_CLASSIFIED|jazzy|wpgmza|gallery)[^\]]*\]', '', c)
+    c = re.sub(r'<!--\s*ddpl \d+\s*-->', '', c)
+    c = autop(c)
+    # links internos
+    c = re.sub(r'https?://(www\.)?mountainbikebrasilia\.com\.br/\?p=(\d+)', lambda m: URL_BY_ID.get(m.group(2), '/'), c)
+    c = re.sub(r'https?://(www\.)?mountainbikebrasilia\.com\.br/\?page_id=(\d+)', lambda m: URL_BY_ID.get(m.group(2), '/'), c)
+    c = re.sub(r'https?://(www\.)?mountainbikebrasilia\.com\.br/\?cat=(\d+)', lambda m: cat_path(CATS[m.group(2)]) if m.group(2) in CATS else '/', c)
+    c = rel_all(c)
+    c = re.sub(r'(<img\b)(?![^>]*\bloading=)', r'\1 loading="lazy"', c)
+    c = re.sub(r'\s(width|height)="\d+"', '', c)  # CSS controla tamanho
+    return c
+def rel_all(c): return re.sub(r'https?://(www\.)?mountainbikebrasilia\.com\.br', '', c)
+
+# ---- layout
+MENU = [('Home', '/'), ('Quem somos', '/quem-somos/'), ('Relatos', '/category/trilhas-e-rumos/'), ('Artigos', '/category/artigos/'),
+        ('Trilhas', '/tracklogs/'), ('Fotos', '/fotos/'), ('Vídeos', '/videos/'), ('Notícias', '/category/noticias/'), ('Contato', '/contato/')]
+def layout(title, body, path, desc='', extra_head='', extra_body='', og_img=None):
+    nav = ''.join(f'<a href="{u}"{" class=on" if (u == path or (u != "/" and path.startswith(u))) else ""}>{esc(n)}</a>' for n, u in MENU)
+    full_title = 'Mountain Bike Brasília' if path == '/' else f'{title} « Mountain Bike Brasília'
+    desc = esc(desc or 'Mountain bike e cicloturismo em Brasília: trilhas, tracklogs, relatos, fotos e notícias.')
+    canon = BASE + path
+    img = f'<meta property="og:image" content="{BASE}{esc(og_img)}">' if og_img and og_img.startswith('/') else ''
+    return f'''<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{esc(full_title)}</title><meta name="description" content="{desc}">
+<link rel="canonical" href="{canon}"><link rel="icon" href="/assets/favicon.ico">
+<meta property="og:title" content="{esc(full_title)}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:url" content="{canon}">{img}
+<link rel="stylesheet" href="/assets/site.css">{extra_head}</head><body>
+<div class="wrap"><header><a href="/" class="logo"><img src="/assets/logo.png" alt="Mountain Bike Brasília — Mountain bike and beer…"></a></header>
+<nav>{nav}</nav>
+<main>{body}</main>
+<footer><form class="sf" action="/busca/" method="get"><label for="q">PESQUISAR</label><input id="q" name="q" type="search" placeholder="Buscar no site"><button>Buscar</button></form>
+<p>Copyright © Mountain Bike Brasília 2001–{datetime.date.today().year}</p></footer></div>
+<script src="/assets/lightbox.js" defer></script>{extra_body}</body></html>'''
+
+def write(path, content):
+    fp = os.path.join(OUT, path.strip('/'), 'index.html') if not path.endswith('.html') else os.path.join(OUT, path.strip('/'))
+    os.makedirs(os.path.dirname(fp), exist_ok=True)
+    open(fp, 'w', encoding='utf-8').write(content)
+
+GPX_ASSETS = ('<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">',
+              '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><script src="/assets/gpx.js" defer></script>')
+
+def item_html(p):
+    th = post_thumb(p)
+    img = f'<a class="th" href="{post_path(p)}"><img src="{esc(th)}" alt="" loading="lazy"></a>' if th else ''
+    cats = ', '.join(f'<a href="{cat_path(c)}">{esc(c["name"])}</a>' for c in post_cats.get(p['ID'], []) if c['slug'] != 'destaques')
+    return (f'<article class="item">{img}<div><h2><a href="{post_path(p)}">{esc(p["post_title"])}</a></h2>'
+            f'<p class="meta">{fdate(p["post_date"])}{" · " + cats if cats else ""}</p><p>{esc(excerpt(p))}</p>'
+            f'<p><a class="more" href="{post_path(p)}">…Leia mais</a></p></div></article>')
+
+def paginate(title, items, base, desc=''):
+    total = max(1, -(-len(items) // PER_PAGE))
+    for i in range(total):
+        chunk = items[i*PER_PAGE:(i+1)*PER_PAGE]
+        path = base if i == 0 else f'{base}page/{i+1}/'
+        nav = ''
+        if total > 1:
+            links = []
+            for n in range(1, total + 1):
+                href = base if n == 1 else f'{base}page/{n}/'
+                links.append(f'<span class="cur">{n}</span>' if n == i+1 else f'<a href="{href}">{n}</a>')
+            nav = '<div class="pager">Página: ' + ' '.join(links) + '</div>'
+        head = f'<h1 class="ptitle">{esc(title)}</h1>' if base != '/' else ''
+        body = head + ''.join(item_html(p) for p in chunk) + nav
+        write(path, layout(title if i == 0 else f'{title} — página {i+1}', body, path, desc))
+
+SEARCH = []
+def add_search(title, url, p, kind):
+    SEARCH.append({'t': title, 'u': url, 'd': kind, 'x': strip_tags(p['post_content'])[:500]})
+
+def main():
+    if os.path.exists(OUT):
+        for n in os.listdir(OUT):
+            if n in ('.git', 'tools', 'README.md'): continue
+            shutil.rmtree(os.path.join(OUT, n)) if os.path.isdir(os.path.join(OUT, n)) else os.remove(os.path.join(OUT, n))
+    os.makedirs(OUT + '/assets', exist_ok=True)
+    src = '/home/claude/build/assets/'
+    for f in os.listdir(src): shutil.copy(src + f, OUT + '/assets/' + f)
+
+    # posts
+    for i, p in enumerate(posts):
+        body_html = render(p['post_content'])
+        has_gpx = 'class="gpxmap"' in body_html
+        cats = ', '.join(f'<a href="{cat_path(c)}">{esc(c["name"])}</a>' for c in post_cats.get(p['ID'], []) if c['slug'] != 'destaques')
+        newer = posts[i-1] if i > 0 else None
+        older = posts[i+1] if i + 1 < len(posts) else None
+        pn = '<div class="prevnext">' + (f'<a href="{post_path(older)}">« {esc(older["post_title"])}</a>' if older else '<span></span>') + \
+             (f'<a href="{post_path(newer)}">{esc(newer["post_title"])} »</a>' if newer else '<span></span>') + '</div>'
+        body = f'<article class="post"><h1>{esc(p["post_title"])}</h1><p class="meta">{fdate(p["post_date"])}{" · " + cats if cats else ""}</p>{body_html}</article>{pn}'
+        ex, eb = GPX_ASSETS if has_gpx else ('', '')
+        write(post_path(p), layout(p['post_title'], body, post_path(p), excerpt(p, 30), ex, eb, post_thumb(p)))
+        add_search(p['post_title'], post_path(p), p, fdate(p['post_date']))
+
+    # paginas
+    for p in pages:
+        if p['post_name'] in ('wpcareers', 'bicicletas-roubadas', 'busca'): continue
+        path = page_path(p)
+        c = p['post_content']
+        if p['post_name'] == 'tracklogs':
+            c = re.sub(r'<strong>Trilhas</strong>.*', '', c, flags=re.S)
+            body_html = render(c) + tracklist()
+        elif p['post_name'] == 'contato':
+            body_html = ('<p>Fale com o Mountain Bike Brasília pelo e-mail <a id="em" href="#">(ative o JavaScript para ver o endereço)</a>.</p>'
+                         '<script>(function(){var u="alexpmr",h="gmail.com",a=document.getElementById("em");a.href="mailto:"+u+"@"+h;a.textContent=u+"@"+h})()</script>')
+        elif p['post_name'] == 'videos':
+            body_html = '<p>Os vídeos do Mountain Bike Brasília estão no nosso canal do YouTube.</p>'
+        else:
+            body_html = render(c)
+        if not strip_tags(body_html) and 'gallery' not in body_html and 'album' not in body_html: continue
+        write(path, layout(p['post_title'], f'<article class="post"><h1>{esc(p["post_title"])}</h1>{body_html}</article>', path, excerpt(p, 30)))
+        add_search(p['post_title'], path, p, 'Página')
+
+    # home + categorias
+    paginate('Home', posts, '/')
+    for cid, c in CATS.items():
+        items = [p for p in posts if any(x['term_id'] == cid for x in post_cats.get(p['ID'], []))]
+        if items: paginate(c['name'], items, cat_path(c))
+
+    # busca, 404
+    write('/busca/', layout('Busca', '<h1 class="ptitle">Busca</h1><form class="sf big" action="/busca/" method="get"><input name="q" type="search" id="bq" placeholder="Buscar no site" autofocus><button>Buscar</button></form><div id="res"></div>', '/busca/', '', '', '<script src="/assets/search.js" defer></script>'))
+    write('/404.html', layout('Página não encontrada', '<h1 class="ptitle">Página não encontrada</h1><p>O endereço não existe mais. Use o menu ou a <a href="/busca/">busca</a>.</p>', '/404/'))
+    json.dump(SEARCH, open(OUT + '/assets/search.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+
+    # sitemap, robots, htaccess
+    urls = [BASE + '/'] + [BASE + post_path(p) for p in posts]
+    for root, _, files in os.walk(OUT):
+        if '.git' in root or '/assets' in root: continue
+        if 'index.html' in files:
+            u = root[len(OUT):] + '/'
+            if u != '/' and BASE + u not in urls and '/page/' not in u: urls.append(BASE + u)
+    open(OUT + '/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{esc(u)}</loc></url>' for u in urls) + '</urlset>')
+    open(OUT + '/robots.txt', 'w').write(f'User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n')
+    open(OUT + '/.htaccess', 'w').write('ErrorDocument 404 /404.html\nOptions -Indexes\nDirectoryIndex index.html\n<IfModule mod_deflate.c>\nAddOutputFilterByType DEFLATE text/html text/css application/javascript application/json application/xml\n</IfModule>\n<IfModule mod_expires.c>\nExpiresActive On\nExpiresByType image/jpeg "access plus 1 year"\nExpiresByType image/png "access plus 1 year"\nExpiresByType text/css "access plus 1 month"\nExpiresByType application/javascript "access plus 1 month"\n</IfModule>\n')
+    print('posts', len(posts), 'urls', len(urls))
+
+def tracklist():
+    out = []
+    for cname, cid in (('Trilhas', '5'), ('Cicloviagens', '8')):
+        items = [p for p in posts if any(x['term_id'] == cid for x in post_cats.get(p['ID'], []))]
+        items.sort(key=lambda p: p['post_title'].lower())
+        out.append(f'<h2>{cname}</h2><ul class="tracks">' + ''.join(f'<li><a href="{post_path(p)}">{esc(p["post_title"])}</a></li>' for p in items) + '</ul>')
+    return ''.join(out)
+
+main()
