@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Gera o site estatico do Mountain Bike Brasilia a partir do dump do WordPress (dump.json)."""
-import json, re, os, html, shutil, collections, datetime, php_unserialize, classify
+import json, re, os, html, shutil, collections, datetime, php_unserialize, classify, calendario
 
 OUT = '/home/claude/mountainbikebrasilia'
 BASE = 'https://www.mountainbikebrasilia.com.br'
@@ -205,12 +205,13 @@ def rel_all(c): return re.sub(r'https?://(www\.)?mountainbikebrasilia\.com\.br',
 
 # ---- layout
 MENU = [('Home', '/', 'home'), ('Quem somos', '/quem-somos/', 'quem'), ('Notícias', '/noticias/', 'noticias'),
-        ('Trilhas', '/tracklogs/', 'trilhas'), ('Mídia', '/midia/', 'midia'), ('Contato', '/contato/', 'contato')]
+        ('Trilhas', '/tracklogs/', 'trilhas'), ('Calendário', '/calendario/', 'calendario'), ('Mídia', '/midia/', 'midia'), ('Contato', '/contato/', 'contato')]
 def section_of(path):
     if path == '/': return 'home'
     if path.startswith('/noticias/') or any(path.startswith(f'/category/{x}/') for x in NEWS_SLUGS): return 'noticias'
     if path.startswith('/tracklogs/') or path.startswith('/category/trilhas/') or path.startswith('/category/cicloviagens/'): return 'trilhas'
     if path.startswith('/midia/') or path.startswith('/fotos/'): return 'midia'
+    if path.startswith('/calendario/'): return 'calendario'
     if path.startswith('/quem-somos/'): return 'quem'
     if path.startswith('/contato/'): return 'contato'
     return ''
@@ -218,7 +219,7 @@ RECENT = posts[:7]
 def sidebar():
     rec = ''.join(f'<li><a href="{post_path(p)}">{esc(p["post_title"])}</a><small>{fdate(p["post_date"])}</small></li>' for p in RECENT)
     return ('<aside class="side"><section><h3>Pesquisar</h3><form class="sf" action="/busca/" method="get" role="search"><input name="q" type="search" placeholder="Buscar no site" aria-label="Buscar no site"><button>Buscar</button></form></section>'
-            '<section><h3>Explorar</h3><ul class="links"><li><a href="/noticias/">Notícias, relatos e artigos</a></li><li><a href="/tracklogs/">Trilhas e tracklogs (GPX)</a></li>'
+            '<section><h3>Explorar</h3><ul class="links"><li><a href="/noticias/">Notícias, relatos e artigos</a></li><li><a href="/tracklogs/">Trilhas e tracklogs (GPX)</a></li><li><a href="/calendario/">Calendário de eventos</a></li>'
             '<li><a href="/midia/#fotos">Álbuns de fotos</a></li><li><a href="/midia/#videos">Vídeos</a></li><li><a href="/quem-somos/">Quem somos</a></li></ul></section>'
             f'<section><h3>Mais recentes</h3><ul class="recent">{rec}</ul></section></aside>')
 def crumbs(items):
@@ -243,7 +244,7 @@ def layout(title, body, path, desc='', extra_head='', extra_body='', og_img=None
 <form class="nsf" action="/busca/" method="get" role="search"><input name="q" type="search" placeholder="Buscar…" aria-label="Buscar no site"></form></div>
 {main}
 <footer><div class="fcols"><div><strong>Mountain Bike Brasília</strong><br>Pedais, trilhas e cicloviagens desde 2001.</div>
-<div><a href="/noticias/">Notícias</a> · <a href="/tracklogs/">Trilhas</a> · <a href="/midia/">Mídia</a> · <a href="/contato/">Contato</a></div></div>
+<div><a href="/noticias/">Notícias</a> · <a href="/tracklogs/">Trilhas</a> · <a href="/calendario/">Calendário</a> · <a href="/midia/">Mídia</a> · <a href="/contato/">Contato</a></div></div>
 <p>Copyright © Mountain Bike Brasília 2001–{datetime.date.today().year}</p></footer></div>
 <button class="totop" aria-label="Voltar ao topo" hidden>↑</button>
 <script src="/assets/lightbox.js" defer></script><script src="/assets/site.js" defer></script>{extra_body}</body></html>'''
@@ -399,6 +400,7 @@ def main():
         items = [p for p in posts if TOPIC[p['ID']] == k]
         if items: paginate(nome, items, topic_url(k), ASSUNTO_DESC[k], f'<p class="lead">{ASSUNTO_DESC[k]}</p>', chips_html(topic_url(k)), section='noticias')
 
+    write('/calendario/', layout('Calendário de eventos de ciclismo', calendario.pagina(), '/calendario/', 'Calendário de eventos, passeios, provas e campeonatos de ciclismo e mountain bike.', section='calendario'))
     # midia (fotos + videos)
     fotos_pg = next(p for p in pages if p['post_name'] == 'fotos')
     vids = [(p, yt_id(p)) for p in posts if yt_id(p)]
@@ -416,7 +418,7 @@ def main():
     open(OUT + '/assets/search.json', 'w').write(fixmedia(json.dumps(SEARCH, ensure_ascii=False, separators=(',', ':'))))
 
     # sitemap, robots, htaccess
-    urls = [BASE + '/'] + [BASE + post_path(p) for p in posts]
+    urls = [BASE + '/', BASE + '/calendario/'] + [BASE + post_path(p) for p in posts]
     for root, _, files in os.walk(OUT):
         if '.git' in root or '/assets' in root: continue
         if 'index.html' in files:
