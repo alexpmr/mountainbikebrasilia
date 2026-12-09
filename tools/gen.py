@@ -109,13 +109,20 @@ def excerpt(p, n=45):
     t = p['post_excerpt'] and strip_tags(p['post_excerpt']) or strip_tags(p['post_content'])
     w = t.split(' ')
     return ' '.join(w[:n]) + (' …' if len(w) > n else '')
+MISSING_COVER = set(l.strip() for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'missing_cover.txt')) if l.strip())
+def _missing_cover(u):
+    return bool(u) and u.replace('/uploads/', '', 1) in MISSING_COVER
 def post_thumb(p):
     tid = meta[p['ID']].get('_thumbnail_id')
     if tid:
         t = attachment_thumb(tid)
-        if t: return t
-    m = re.search(r'<img[^>]+src="([^"]+)"', p['post_content'])
-    if m: return rel(m.group(1))
+        if t and not _missing_cover(t): return t
+    # sem capa valida: usa a primeira imagem do texto que exista no servidor
+    for m in re.finditer(r'<img[^>]+src="([^"]+)"', p['post_content']):
+        u = rel(m.group(1)).replace('wp-content/uploads/', 'uploads/').replace('/wp-content/uploads/', '/uploads/')
+        if u.startswith('/wp-content/'): u = u.replace('/wp-content/', '/', 1)
+        if u.startswith('http') or _missing_cover(u) or any(x in u for x in MISSING_IMG): continue
+        return u
     return None
 
 # ---- conteudo
