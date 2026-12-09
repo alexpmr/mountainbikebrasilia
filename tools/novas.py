@@ -113,7 +113,7 @@ def layout(title, body, path, ns, desc='', og_img=None, section='', og_type='web
     return f'''<!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(full)}</title><meta name="description" content="{desc}"><meta name="theme-color" content="#ffcc00">
-<link rel="canonical" href="{canon}"><link rel="icon" href="/assets/favicon.ico">
+<link rel="canonical" href="{canon}"><link rel="icon" href="/assets/favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta property="og:title" content="{esc(full)}"><meta property="og:description" content="{desc}"><meta property="og:type" content="{og_type}"><meta property="og:url" content="{canon}">{img}
 <script>document.documentElement.className="js"</script><link rel="stylesheet" href="/assets/site.css"></head><body>
 <a class="skip" href="#conteudo">Ir para o conteúdo</a>
