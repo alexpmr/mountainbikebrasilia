@@ -191,6 +191,9 @@ def render(content):
     c = re.sub(r'https?://(www\.)?mountainbikebrasilia\.com\.br/\?cat=(\d+)', lambda m: cat_path(CATS[m.group(2)]) if m.group(2) in CATS else '/', c)
     c = re.sub(r'(<iframe[^>]*\ssrc=["\'])http://', r'\1https://', c)
     c = rel_all(c)
+    # galerias NextGEN "attach_to_post": o conteudo nao existe no backup -> remove o marcador e o titulo orfao
+    c = re.sub(r'<img[^>]*nextgen-attach_to_post[^>]*>', '', c)
+    c = re.sub(r'<(h[1-6]|p|strong|b)>\s*(?:<(?:strong|b)>)?\s*(?:Galeria|Fotos|Mais fotos)[^<]{0,30}:?\s*(?:</(?:strong|b)>)?\s*</\1>\s*(?:<br\s*/?>\s*)*(?=\s*(?:</p>)?\s*$)', '', c.rstrip()) if 'ngg_displayed' not in c else c
     c = re.sub(r'<a [^>]*href="(?:/nextgen-attach_to_post/|/wp-admin/)[^"]*"[^>]*>(.*?)</a>', r'\1', c, flags=re.S)
     c = re.sub(r'(<img\b)(?![^>]*\bloading=)', r'\1 loading="lazy"', c)
     c = re.sub(r'\s(width|height)="\d+"', '', c)  # CSS controla tamanho
