@@ -13,7 +13,9 @@ for _p in P.values():  # correcao de autoria pedida pelo dono do site
     for _k in ('post_content', 'post_excerpt'):
         if _p.get(_k): _p[_k] = re.sub(r'(?i)(por\s+)Andr(?:é|e|&eacute;)\s+Ramos', lambda m: m.group(1) + 'Alex Rodrigues', _p[_k])
 pub = lambda p: p['post_status'] == 'publish'
-posts = sorted([p for p in d['mt_posts'] if p['post_type'] == 'post' and pub(p)], key=lambda p: p['post_date'], reverse=True)
+# trilhas cujo arquivo GPX não existe mais no servidor (404) foram descartadas a pedido do dono do site
+DESCARTADAS = {'174', '178', '405', '432', '1507', '4806', '4812', '4833'}
+posts = sorted([p for p in d['mt_posts'] if p['post_type'] == 'post' and pub(p) and p['ID'] not in DESCARTADAS], key=lambda p: p['post_date'], reverse=True)
 pages = [p for p in d['mt_posts'] if p['post_type'] == 'page' and pub(p)]
 meta = collections.defaultdict(dict)
 for m in d['mt_postmeta']:
@@ -71,6 +73,7 @@ def yt_id(p):
 URL_BY_ID = {p['ID']: post_path(p) for p in posts}
 OLD2NEW = {old_post_path(p): post_path(p) for p in posts}
 assert len(set(OLD2NEW.values())) == len(OLD2NEW), 'slugs repetidos'
+OLD2NEW.update({old_post_path(p): '/tracklogs/' for p in d['mt_posts'] if p['ID'] in DESCARTADAS})
 URL_BY_ID.update({p['ID']: page_path(p) for p in pages})
 GAL_URL = {}
 for g in d['mt_ngg_gallery']:
@@ -376,7 +379,7 @@ def main():
         path = page_path(p)
         c = p['post_content']
         if p['post_name'] == 'tracklogs':
-            write('/tracklogs/', layout('Trilhas e tracklogs', trilhas.pagina(track_items()), '/tracklogs/', 'Mapa interativo das trilhas e cicloviagens de Brasília, Goiás e outras regiões, com tracklogs GPX.', '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">', '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><script src="/assets/trilhas.js" defer></script>', section='trilhas', side=False))
+            write('/tracklogs/', layout('Trilhas e tracklogs', trilhas.pagina(track_items()), '/tracklogs/', 'Mapa interativo das trilhas e cicloviagens de Brasília, Goiás e outras regiões, com tracklogs GPX.', '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">', '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><script src="/assets/trilhas.js?v=2" defer></script>', section='trilhas', side=False))
             continue
         elif p['post_name'] == 'contato':
             body_html = ('<p>Fale com o Mountain Bike Brasília pelo e-mail <a id="em" href="#">(ative o JavaScript para ver o endereço)</a>.</p>'
