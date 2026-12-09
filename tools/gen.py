@@ -196,7 +196,10 @@ def layout(title, body, path, desc='', extra_head='', extra_body='', og_img=None
 <p>Copyright © Mountain Bike Brasília 2001–{datetime.date.today().year}</p></footer></div>
 <script src="/assets/lightbox.js" defer></script>{extra_body}</body></html>'''
 
+def fixmedia(t):
+    return t.replace('wp-content/uploads/','uploads/').replace('wp-content/gallery/','gallery/')
 def write(path, content):
+    content = fixmedia(content)
     fp = os.path.join(OUT, path.strip('/'), 'index.html') if not path.endswith('.html') else os.path.join(OUT, path.strip('/'))
     os.makedirs(os.path.dirname(fp), exist_ok=True)
     open(fp, 'w', encoding='utf-8').write(content)
@@ -283,7 +286,7 @@ def main():
     # busca, 404
     write('/busca/', layout('Busca', '<h1 class="ptitle">Busca</h1><form class="sf big" action="/busca/" method="get"><input name="q" type="search" id="bq" placeholder="Buscar no site" autofocus><button>Buscar</button></form><div id="res"></div>', '/busca/', '', '', '<script src="/assets/search.js" defer></script>'))
     write('/404.html', layout('Página não encontrada', '<h1 class="ptitle">Página não encontrada</h1><p>O endereço não existe mais. Use o menu ou a <a href="/busca/">busca</a>.</p>', '/404/'))
-    json.dump(SEARCH, open(OUT + '/assets/search.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    open(OUT + '/assets/search.json', 'w').write(fixmedia(json.dumps(SEARCH, ensure_ascii=False, separators=(',', ':'))))
 
     # sitemap, robots, htaccess
     urls = [BASE + '/'] + [BASE + post_path(p) for p in posts]
