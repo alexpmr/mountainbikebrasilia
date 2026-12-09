@@ -1,0 +1,259 @@
+#!/usr/bin/env python3
+"""Notícias novas e calendário do Mountain Bike Brasília (sem depender do dump antigo).
+
+Fonte dos dados:
+  conteudo/noticias/AAAA-MM-DD-slug.md   uma notícia por arquivo (formato no README); página em /noticias/<slug>/
+  conteudo/calendario.json               eventos da página /calendario/
+  imagens/noticias/                      imagens das notícias (servidas em /imagens/noticias/)
+
+Rode na raiz do repositório:  python3 tools/novas.py
+Gera/atualiza: página de cada notícia (/noticias/slug/), /noticias/atuais/ (com paginação),
+bloco "jornal" no topo da Home e de /noticias/, /calendario/, assets/search.json e sitemap.xml.
+Pode rodar quantas vezes quiser (idempotente). Só Python 3 padrão.
+"""
+import os, re, sys, json, html, datetime
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import calendario
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE = 'https://www.mountainbikebrasilia.com.br'
+MESES = calendario.MESES
+ASSUNTOS = {'competicoes': 'Competições e atletas', 'equipamentos': 'Equipamentos e tecnologia', 'mobilidade': 'Mobilidade urbana',
+            'seguranca': 'Segurança e acidentes', 'eventos': 'Eventos e passeios', 'dicas': 'Dicas, treino e saúde',
+            'viagens': 'Cicloturismo e viagens', 'cultura': 'Cultura e curiosidades', 'mercado': 'Mercado e negócios', 'trilhas': 'Trilhas e tracklogs'}
+OBRIG = ('titulo', 'publicado', 'assunto', 'fonte', 'fonte_url')
+POR_PAG = 12
+INI, FIM = '<!--novas:ini-->', '<!--novas:fim-->'
+MARCA = '<!--novas:pagina-->'  # marca as páginas geradas por este script
+
+def esc(s): return html.escape(s or '', quote=True)
+def fdate(s):
+    y, m, d = map(int, s[:10].split('-'))
+    return f'{d} de {MESES[m - 1]} de {y}'
+def fdatetime(s): return fdate(s) + ' às ' + s[11:16].replace(':', 'h')
+
+# ---------- leitura das notícias
+def ler(fp):
+    t = open(fp, encoding='utf-8').read().replace('\r\n', '\n')
+    m = re.match(r'---\n(.*?)\n---\n(.*)', t, re.S)
+    if not m: raise SystemExit(f'{fp}: falta o cabeçalho entre linhas ---')
+    meta = {}
+    for ln in m.group(1).split('\n'):
+        if not ln.strip(): continue
+        k, _, v = ln.partition(':')
+        v = v.strip()
+        if len(v) >= 2 and v[0] == v[-1] and v[0] in '"\'': v = v[1:-1]
+        meta[k.strip()] = v
+    for k in OBRIG:
+        if not meta.get(k): raise SystemExit(f'{fp}: campo obrigatório ausente: {k}')
+    if meta['assunto'] not in ASSUNTOS: raise SystemExit(f'{fp}: assunto inválido "{meta["assunto"]}" (use: {", ".join(ASSUNTOS)})')
+    if not re.match(r'\d{4}-\d\d-\d\dT\d\d:\d\d', meta['publicado']): raise SystemExit(f'{fp}: publicado deve ser AAAA-MM-DDTHH:MM:00-03:00')
+    if not meta['fonte_url'].startswith('http'): raise SystemExit(f'{fp}: fonte_url deve ser link absoluto')
+    nome = os.path.basename(fp)[:-3]
+    mm = re.match(r'(\d{4})-(\d\d)-(\d\d)-([a-z0-9-]+)$', nome)
+    if not mm: raise SystemExit(f'{fp}: nome deve ser AAAA-MM-DD-slug.md (slug minúsculo, sem acento)')
+    if meta.get('imagem') and not os.path.exists(os.path.join(RAIZ, meta['imagem'].lstrip('/'))):
+        raise SystemExit(f'{fp}: imagem não encontrada: {meta["imagem"]}')
+    slug = mm.group(4)
+    if slug in ('atuais', 'page'): raise SystemExit(f'{fp}: slug reservado: {slug}')
+    pag = os.path.join(RAIZ, 'noticias', slug, 'index.html')
+    if os.path.exists(pag) and MARCA not in open(pag, encoding='utf-8').read():
+        raise SystemExit(f'{fp}: já existe uma postagem antiga em /noticias/{slug}/; escolha outro slug')
+    meta['url'] = f'/noticias/{slug}/'
+    meta['corpo'] = m.group(2).strip()
+    meta['arquivo'] = nome
+    return meta
+
+def todas():
+    pasta = os.path.join(RAIZ, 'conteudo', 'noticias')
+    ns = [ler(os.path.join(pasta, f)) for f in sorted(os.listdir(pasta)) if f.endswith('.md')]
+    urls = [n['url'] for n in ns]
+    dup = {u for u in urls if urls.count(u) > 1}
+    if dup: raise SystemExit(f'URLs repetidas: {dup}')
+    return sorted(ns, key=lambda n: n['publicado'], reverse=True)
+
+def inline(t):
+    t = esc(t)
+    t = re.sub(r'\[([^\]]+)\]\((https?://[^)\s]+|/[^)\s]*)\)', lambda m: f'<a href="{m.group(2)}"' + (' rel="noopener" target="_blank"' if m.group(2).startswith('http') else '') + f'>{m.group(1)}</a>', t)
+    t = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', t)
+    return re.sub(r'(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])', r'<em>\1</em>', t)
+def paragrafos(c):
+    out = []
+    for b in re.split(r'\n\s*\n', c):
+        b = b.strip()
+        if not b: continue
+        if all(l.strip().startswith(('- ', '* ')) for l in b.split('\n')):
+            out.append('<ul>' + ''.join(f'<li>{inline(l.strip()[2:])}</li>' for l in b.split('\n')) + '</ul>')
+        else:
+            out.append(f'<p>{inline(" ".join(l.strip() for l in b.split(chr(10))))}</p>')
+    return ''.join(out)
+def texto(c):
+    c = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', c)
+    return re.sub(r'\s+', ' ', c.replace('**', '').replace('*', '')).strip()
+def resumo(n, k=30):
+    w = texto(n['corpo']).split(' ')
+    return ' '.join(w[:k]) + (' …' if len(w) > k else '')
+
+# ---------- layout (igual ao de gen.py)
+MENU = [('Home', '/', 'home'), ('Quem somos', '/quem-somos/', 'quem'), ('Notícias', '/noticias/', 'noticias'),
+        ('Trilhas', '/tracklogs/', 'trilhas'), ('Calendário', '/calendario/', 'calendario'), ('Mídia', '/midia/', 'midia'), ('Contato', '/contato/', 'contato')]
+def recentes(ns, k=7):
+    return ''.join(f'<li><a href="{n["url"]}">{esc(n["titulo"])}</a><small>{fdate(n["publicado"])}</small></li>' for n in ns[:k])
+def sidebar(ns):
+    return ('<aside class="side"><section><h3>Pesquisar</h3><form class="sf" action="/busca/" method="get" role="search"><input name="q" type="search" placeholder="Buscar no site" aria-label="Buscar no site"><button>Buscar</button></form></section>'
+            '<section><h3>Explorar</h3><ul class="links"><li><a href="/noticias/">Notícias, relatos e artigos</a></li><li><a href="/tracklogs/">Trilhas e tracklogs (GPX)</a></li><li><a href="/calendario/">Calendário de eventos</a></li>'
+            '<li><a href="/midia/#fotos">Álbuns de fotos</a></li><li><a href="/midia/#videos">Vídeos</a></li><li><a href="/quem-somos/">Quem somos</a></li></ul></section>'
+            f'<section><h3>Mais recentes</h3><ul class="recent">{recentes(ns)}</ul></section></aside>')
+def layout(title, body, path, ns, desc='', og_img=None, section='', og_type='website'):
+    nav = ''.join(f'<a href="{u}"{" class=on aria-current=page" if k == section else ""}>{esc(n)}</a>' for n, u, k in MENU)
+    full = f'{title} « Mountain Bike Brasília'
+    desc = esc(desc or 'Mountain bike e cicloturismo em Brasília: trilhas, tracklogs, relatos, fotos e notícias.')
+    canon = BASE + path
+    img = f'<meta property="og:image" content="{BASE}{esc(og_img)}">' if og_img and og_img.startswith('/') else ''
+    return f'''<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{esc(full)}</title><meta name="description" content="{desc}"><meta name="theme-color" content="#ffcc00">
+<link rel="canonical" href="{canon}"><link rel="icon" href="/assets/favicon.ico">
+<meta property="og:title" content="{esc(full)}"><meta property="og:description" content="{desc}"><meta property="og:type" content="{og_type}"><meta property="og:url" content="{canon}">{img}
+<script>document.documentElement.className="js"</script><link rel="stylesheet" href="/assets/site.css"></head><body>
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+<div class="wrap"><header><a href="/" class="logo"><img src="/assets/logo.png" alt="Mountain Bike Brasília — Mountain bike and beer…"></a></header>
+<div class="bar"><button class="burger" aria-label="Abrir menu" aria-expanded="false">☰ Menu</button><nav id="menu">{nav}</nav>
+<form class="nsf" action="/busca/" method="get" role="search"><input name="q" type="search" placeholder="Buscar…" aria-label="Buscar no site"></form></div>
+<div class="cols"><main id="conteudo">{body}</main>{sidebar(ns)}</div>
+<footer><div class="fcols"><div><strong>Mountain Bike Brasília</strong><br>Pedais, trilhas e cicloviagens desde 2001.</div>
+<div><a href="/noticias/">Notícias</a> · <a href="/tracklogs/">Trilhas</a> · <a href="/calendario/">Calendário</a> · <a href="/midia/">Mídia</a> · <a href="/contato/">Contato</a></div></div>
+<p>Copyright © Mountain Bike Brasília 2001–{datetime.date.today().year}</p></footer></div>
+<button class="totop" aria-label="Voltar ao topo" hidden>↑</button>
+<script src="/assets/lightbox.js" defer></script><script src="/assets/site.js" defer></script></body></html>'''
+
+def escreve(path, conteudo):
+    fp = os.path.join(RAIZ, path.strip('/'), 'index.html')
+    os.makedirs(os.path.dirname(fp), exist_ok=True)
+    open(fp, 'w', encoding='utf-8').write(conteudo)
+
+# ---------- peças
+def thumb(n):
+    if n.get('imagem'): return f'<img src="{esc(n["imagem"])}" alt="" loading="lazy">'
+    return '<span class="noimg" aria-hidden="true">MtBB</span>'
+def tags(n):
+    return (f'<a class="tag tipo" href="/noticias/atuais/">Notícias</a>'
+            f'<span class="tag">{esc(ASSUNTOS[n["assunto"]])}</span>')
+def cartao(n, big=False, k=26):
+    dt = n['publicado']
+    return (f'<article class="item{" big" if big else ""}"><a class="th" href="{n["url"]}" tabindex="-1" aria-hidden="true">{thumb(n)}</a><div class="tx">'
+            f'<p class="meta"><time datetime="{dt[:16]}">{fdatetime(dt)}</time></p>'
+            f'<h2><a href="{n["url"]}">{esc(n["titulo"])}</a></h2>'
+            f'<p class="ex">{esc(resumo(n, 38 if big else k))}</p><p class="tags">{tags(n)}</p></div></article>')
+def evmini(evs):
+    if not evs: return ''
+    li = ''.join(f'<li><a href="/calendario/"><span class="evd" aria-hidden="true"><b>{ev["data"][8:10]}</b><span>{calendario.ABREV[int(ev["data"][5:7]) - 1]}</span></span>'
+                 f'<span class="et"><b>{esc(ev["nome"])}</b><small>{esc(ev["local"])}</small></span></a></li>' for ev in evs)
+    return f'<section class="agenda"><h2>Agenda <a href="/calendario/">ver calendário completo ›</a></h2><ul>{li}</ul></section>'
+
+def bloco_home(ns, evs):
+    if not ns and not evs: return ''
+    top = ns[:13]
+    h = '<section class="jornal"><h1 class="ptitle">Notícias do ciclismo</h1>'
+    if top:
+        h += '<div class="list">' + ''.join(cartao(n, big=(i == 0)) for i, n in enumerate(top)) + '</div>'
+        h += '<p class="mais"><a href="/noticias/atuais/">Todas as notícias recentes ›</a></p>'
+    h += evmini(evs[:4]) + '</section>'
+    return h
+def bloco_noticias(ns):
+    if not ns: return ''
+    return ('<section class="jornal"><h2 class="ptitle">Mais recentes</h2><div class="list">' + ''.join(cartao(n) for n in ns[:4]) +
+            '</div><p class="mais"><a href="/noticias/atuais/">Todas as notícias recentes ›</a></p></section><h2 class="ptitle arq">Arquivo</h2>')
+
+def injeta(path, bloco, ponto, ns, h1_arquivo=None, antes_de=False):
+    """Põe `bloco` (entre marcadores) logo depois de <main id="conteudo"> e troca a lista "Mais recentes" da barra lateral."""
+    fp = os.path.join(RAIZ, path.strip('/'), 'index.html')
+    s = open(fp, encoding='utf-8').read()
+    s = re.sub(re.escape(INI) + '.*?' + re.escape(FIM), '', s, flags=re.S)
+    if h1_arquivo:  # título da lista antiga vira subtítulo quando há notícias novas em cima
+        s = re.sub(r'<h1 class="ptitle">Últimas publicações</h1>|<h2 class="ptitle arq">[^<]*</h2>',
+                   h1_arquivo if bloco else '<h1 class="ptitle">Últimas publicações</h1>', s, count=1)
+    if bloco:
+        s = s.replace(ponto, (INI + bloco + FIM + ponto) if antes_de else (ponto + INI + bloco + FIM), 1)
+    if ns:
+        s = re.sub(r'(<section><h3>Mais recentes</h3><ul class="recent">).*?(</ul>)', lambda m: m.group(1) + recentes(ns) + m.group(2), s, count=1, flags=re.S)
+    open(fp, 'w', encoding='utf-8').write(s)
+
+def pagina_noticia(n, ns, i):
+    dt = n['publicado']
+    fig = ''
+    if n.get('imagem'):
+        cred = f'<figcaption>{esc(n.get("credito", ""))}</figcaption>' if n.get('credito') else ''
+        fig = f'<figure class="capa"><img src="{esc(n["imagem"])}" alt="{esc(n.get("imagem_alt", ""))}">{cred}</figure>'
+    fdata = f', {esc(n["fonte_data"])}' if n.get('fonte_data') else ''
+    fonte = f'<p class="fonte">Fonte: <a href="{esc(n["fonte_url"])}" rel="noopener" target="_blank">{esc(n["fonte"])}{fdata}</a></p>'
+    tit = n['titulo']
+    cr = f'<nav class="crumbs" aria-label="Você está em"><a href="/">Home</a> <span>›</span> <a href="/noticias/atuais/">Notícias</a> <span>›</span> <span>{esc(tit[:60] + ("…" if len(tit) > 60 else ""))}</span></nav>'
+    outras = [x for x in ns if x is not n]
+    mesmas = [x for x in outras if x['assunto'] == n['assunto']][:4]
+    rel_ = (mesmas + [x for x in outras if x not in mesmas])[:4]
+    rel_html = ''
+    if rel_:
+        rel_html = '<section class="related"><h2>Leia também</h2><div class="rel">' + ''.join(
+            f'<a class="rc" href="{x["url"]}"><span class="rimg">{thumb(x)}</span><span class="rt">{esc(x["titulo"])}</span><small>{fdate(x["publicado"])}</small></a>' for x in rel_) + '</div></section>'
+    older = ns[i + 1] if i + 1 < len(ns) else None
+    newer = ns[i - 1] if i > 0 else None
+    pn = '<div class="prevnext">' + (f'<a class="pv" href="{older["url"]}"><small>‹ Anterior</small>{esc(older["titulo"])}</a>' if older else '<span></span>') + \
+         (f'<a class="nx" href="{newer["url"]}"><small>Próxima ›</small>{esc(newer["titulo"])}</a>' if newer else '<span></span>') + '</div>'
+    body = (f'{cr}<article class="post"><h1>{esc(tit)}</h1><p class="meta"><time datetime="{dt[:16]}">{fdatetime(dt)}</time></p>'
+            f'<p class="tags">{tags(n)}</p><div class="body">{fig}{paragrafos(n["corpo"])}{fonte}</div></article>{rel_html}{pn}')
+    escreve(n['url'], layout(tit, body, n['url'], ns, resumo(n, 30), n.get('imagem'), 'noticias', 'article').replace('<html', MARCA + '<html', 1))
+
+def pagina_lista(ns):
+    total = max(1, -(-len(ns) // POR_PAG))
+    base = '/noticias/atuais/'
+    for i in range(total):
+        parte = ns[i * POR_PAG:(i + 1) * POR_PAG]
+        path = base if i == 0 else f'{base}page/{i + 1}/'
+        href = lambda k: base if k == 1 else f'{base}page/{k}/'
+        nav = ''
+        if total > 1:
+            nav = '<nav class="pager" aria-label="Paginação">' + (f'<a class="pn" href="{href(i)}" rel="prev">‹ Mais novas</a>' if i else '') + \
+                  ''.join(f'<span class="cur" aria-current="page">{k}</span>' if k == i + 1 else f'<a href="{href(k)}">{k}</a>' for k in range(1, total + 1)) + \
+                  (f'<a class="pn" href="{href(i + 2)}" rel="next">Mais antigas ›</a>' if i + 1 < total else '') + '</nav>'
+        cards = ''.join(cartao(n) for n in parte) if parte else '<p>Ainda não há notícias novas.</p>'
+        body = ('<h1 class="ptitle">Notícias recentes</h1><p class="lead">Notícias de ciclismo, mountain bike, bicicletas, equipamentos, tecnologia, produtos e acessórios, '
+                'resumidas com link para a fonte original. O arquivo antigo do site continua em <a href="/noticias/">Notícias</a>.</p>'
+                + f'<div class="list">{cards}</div>{nav}<p class="count">{len(ns)} notícias · página {i + 1} de {total}</p>')
+        escreve(path, layout('Notícias recentes' + (f' — página {i + 1}' if i else ''), body, path, ns, 'Notícias recentes de ciclismo, bicicletas, equipamentos e acessórios.', section='noticias'))
+    # remove páginas que sobraram de uma paginação maior
+    k = total + 1
+    while os.path.exists(os.path.join(RAIZ, 'noticias', 'atuais', 'page', str(k), 'index.html')):
+        os.remove(os.path.join(RAIZ, 'noticias', 'atuais', 'page', str(k), 'index.html')); k += 1
+    return [base]
+
+def busca(ns):
+    fp = os.path.join(RAIZ, 'assets', 'search.json')
+    s = json.load(open(fp, encoding='utf-8'))
+    urls = {n['url'] for n in ns}
+    s = [x for x in s if x.get('novo') is None and x['u'] not in urls]
+    s = [{'t': n['titulo'], 'u': n['url'], 'd': fdate(n['publicado']), 'x': texto(n['corpo'])[:500], 'novo': 1} for n in ns] + s
+    open(fp, 'w', encoding='utf-8').write(json.dumps(s, ensure_ascii=False, separators=(',', ':')))
+
+def sitemap(extra):
+    fp = os.path.join(RAIZ, 'sitemap.xml')
+    s = open(fp, encoding='utf-8').read()
+    novos = ''.join(f'<url><loc>{esc(BASE + u)}</loc></url>' for u in extra if f'<loc>{esc(BASE + u)}</loc>' not in s)
+    if novos: open(fp, 'w', encoding='utf-8').write(s.replace('</urlset>', novos + '</urlset>'))
+
+def main():
+    ns = todas()
+    for i, n in enumerate(ns): pagina_noticia(n, ns, i)
+    extra = pagina_lista(ns)
+    evs = calendario.proximos()
+    agenda = [x for x in evs if x.get('grupo') != 'audax'] or evs
+    escreve('/calendario/', layout('Calendário de eventos de ciclismo', calendario.pagina(), '/calendario/', ns,
+                                   'Calendário de eventos, passeios, provas e campeonatos de ciclismo e mountain bike.', section='calendario'))
+    injeta('/', bloco_home(ns, agenda), '<main id="conteudo">', ns, h1_arquivo='<h2 class="ptitle arq">Do arquivo do site (2012–2013)</h2>')
+    injeta('/noticias/', bloco_noticias(ns), '<div class="list">', ns, antes_de=True)
+    busca(ns)
+    sitemap([n['url'] for n in reversed(ns)] + extra)
+    print(f'{len(ns)} notícias, {len(evs)} eventos futuros. OK')
+
+if __name__ == '__main__':
+    main()
