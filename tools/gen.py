@@ -27,7 +27,8 @@ for r in d['mt_term_relationships']:
 CATS = {c['term_id']: c for c in d['mt_terms'] if any(t['term_id'] == c['term_id'] and t['taxonomy'] == 'category' for t in d['mt_term_taxonomy'])}
 
 # ---- galerias
-GAL = {g['gid']: g for g in d['mt_ngg_gallery']}
+MISSING_GAL = {'couriers','giant_650b','tororo_03-08','renovo','bmc_absalon','renovatia'}  # nao existem no backup
+GAL = {g['gid']: g for g in d['mt_ngg_gallery'] if g['path'].rstrip('/').split('/')[-1] not in MISSING_GAL}
 PICS = collections.defaultdict(list)
 PICBY = {}
 for p in d['mt_ngg_pictures']:
@@ -196,7 +197,11 @@ def layout(title, body, path, desc='', extra_head='', extra_body='', og_img=None
 <p>Copyright © Mountain Bike Brasília 2001–{datetime.date.today().year}</p></footer></div>
 <script src="/assets/lightbox.js" defer></script>{extra_body}</body></html>'''
 
+MISSING_IMG = ('logo-doe-bicicleta-rodas-da-paz-grande.jpg', 'Campanha-DoeBicicleta-Rodas-da-Paz-Sudoeste-Doadores-350x2251.jpg')
 def fixmedia(t):
+    for m in MISSING_IMG:
+        t = re.sub(r'<a [^>]*' + re.escape(m) + r'[^>]*>\s*(<img[^>]*>)?\s*</a>', '', t)
+        t = re.sub(r'<img[^>]*' + re.escape(m) + r'[^>]*>', '', t)
     return t.replace('wp-content/uploads/','uploads/').replace('wp-content/gallery/','gallery/')
 def write(path, content):
     content = fixmedia(content)
@@ -238,7 +243,7 @@ def add_search(title, url, p, kind):
 def main():
     if os.path.exists(OUT):
         for n in os.listdir(OUT):
-            if n in ('.git', 'tools', 'README.md'): continue
+            if n in ('.git', 'tools', 'README.md', '.gitignore'): continue
             shutil.rmtree(os.path.join(OUT, n)) if os.path.isdir(os.path.join(OUT, n)) else os.remove(os.path.join(OUT, n))
     os.makedirs(OUT + '/assets', exist_ok=True)
     src = '/home/claude/build/assets/'
@@ -297,7 +302,7 @@ def main():
             if u != '/' and BASE + u not in urls and '/page/' not in u: urls.append(BASE + u)
     open(OUT + '/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{esc(u)}</loc></url>' for u in urls) + '</urlset>')
     open(OUT + '/robots.txt', 'w').write(f'User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n')
-    open(OUT + '/.htaccess', 'w').write('ErrorDocument 404 /404.html\nOptions -Indexes\nDirectoryIndex index.html\n<IfModule mod_deflate.c>\nAddOutputFilterByType DEFLATE text/html text/css application/javascript application/json application/xml\n</IfModule>\n<IfModule mod_expires.c>\nExpiresActive On\nExpiresByType image/jpeg "access plus 1 year"\nExpiresByType image/png "access plus 1 year"\nExpiresByType text/css "access plus 1 month"\nExpiresByType application/javascript "access plus 1 month"\n</IfModule>\n')
+    open(OUT + '/.htaccess', 'w').write('ErrorDocument 404 /404.html\nOptions -Indexes\nDirectoryIndex index.html\n<FilesMatch "^(README\\.md|\\.gitignore)$">\nRequire all denied\n</FilesMatch>\n<IfModule mod_deflate.c>\nAddOutputFilterByType DEFLATE text/html text/css application/javascript application/json application/xml\n</IfModule>\n<IfModule mod_expires.c>\nExpiresActive On\nExpiresByType image/jpeg "access plus 1 year"\nExpiresByType image/png "access plus 1 year"\nExpiresByType text/css "access plus 1 month"\nExpiresByType application/javascript "access plus 1 month"\n</IfModule>\n')
     print('posts', len(posts), 'urls', len(urls))
 
 def tracklist():
