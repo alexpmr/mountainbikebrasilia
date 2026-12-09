@@ -2757,6 +2757,20 @@
    "df": true,
    "grupo": "rebas",
    "incluido": "2026-12-09"
+  },
+  {
+   "data": "2026-12-13",
+   "fim": null,
+   "quando": "Dom, 13 de dezembro de 2026",
+   "nome": "Pedal Prainha – Lago Norte (Aniversariantes do Mês)",
+   "tipo": "Pedal / passeio",
+   "local": "Largada na QD 10 – Jardim Mangueiral – DF",
+   "detalhe": "Pedal comemorativo dos aniversariantes do mês, convidado pelos grupos Pedala Mangueiral e Os Pirambeiros MTB. Concentração às 7h30, na QD 10 do Jardim Mangueiral, com destino à Prainha do Lago Norte.",
+   "link": "",
+   "fonte": "Cartaz do evento (organizadores)",
+   "df": true,
+   "grupo": "pedala-mangueiral",
+   "incluido": "2026-12-09"
   }
  ],
  "brasilia": [

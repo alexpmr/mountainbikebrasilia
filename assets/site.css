@@ -225,3 +225,4 @@ iframe{max-width:100%}
 .audax{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .audax li{display:grid;grid-template-columns:52px minmax(0,1fr) 34px;gap:10px;padding:6px 4px;border-bottom:1px solid var(--line);font-size:14px}
 .audax .ad{font-weight:700;font-variant-numeric:tabular-nums}.audax .au{color:var(--mut);text-align:right}
+.sw{margin-left:auto;font-size:14px;color:#333;cursor:pointer}.chips .sw{padding-left:10px}

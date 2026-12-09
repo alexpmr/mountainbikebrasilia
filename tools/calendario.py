@@ -27,19 +27,27 @@ def card(ev):
     dd = ev['data']
     dia, mes = dd[8:10], ABREV[int(dd[5:7]) - 1]
     df = ' <span class="tag df">DF</span>' if ev.get('df') else ''
-    return (f'<li class="ev"><div class="evd" aria-hidden="true"><b>{dia}</b><span>{mes}</span></div>'
+    return (f'<li class="ev" data-df="{1 if ev.get("df") else 0}" data-g="{e(ev.get("grupo") or "")}"><div class="evd" aria-hidden="true"><b>{dia}</b><span>{mes}</span></div>'
             f'<div class="evb"><h3>{e(ev["nome"])}</h3><p class="evm"><span class="tag tipo">{e(ev["tipo"])}</span>{df} <span>{e(ev["quando"])}</span> · <span>{e(ev["local"])}</span></p>'
-            f'<p>{e(ev["detalhe"])}</p><p class="evl"><a href="{e(ev["link"])}" rel="noopener" target="_blank">Mais informações e inscrição</a> <small>(fonte: {e(ev["fonte"])})</small></p></div></li>')
+            f'<p>{e(ev["detalhe"])}</p><p class="evl">' + (f'<a href="{e(ev["link"])}" rel="noopener" target="_blank">Mais informações e inscrição</a> ' if ev.get("link") else '') + f'<small>(fonte: {e(ev["fonte"])})</small></p></div></li>')
 
 def lista(itens):
     return ''.join(f'<li><a href="{e(x["link"])}" rel="noopener" target="_blank"><b>{e(x["nome"])}</b></a><br><span>{e(x["texto"])}</span></li>' for x in itens)
+
+FILTRO = ('<div class="chips" id="evf"><span class="lab">Onde</span><a href="#" data-f="all" class="on">Todos</a><a href="#" data-f="df">Distrito Federal</a><a href="#" data-f="br">Todo o país</a>'
+          '<label class="sw"><input type="checkbox" id="evaud" checked> incluir audax (BRM)</label></div><p class="count" id="evn" aria-live="polite"></p>'
+          '<script>(function(){var f="all",box=document.getElementById("evf");if(!box)return;var au=document.getElementById("evaud");'
+          'function ap(){var n=0;[].forEach.call(document.querySelectorAll(".ev"),function(l){var d=l.dataset.df==="1",ok=(f==="all"||(f==="df"?d:!d))&&(au.checked||l.dataset.g!=="audax");l.style.display=ok?"":"none";if(ok)n++});'
+          '[].forEach.call(document.querySelectorAll(".mb"),function(m){var v=[].some.call(m.querySelectorAll(".ev"),function(l){return l.style.display!=="none"});m.style.display=v?"":"none"});'
+          'document.getElementById("evn").textContent=n+(n===1?" evento":" eventos")+(n?"":" — nenhum com esse filtro")}'
+          'box.addEventListener("click",function(e){var a=e.target.closest("a[data-f]");if(!a)return;e.preventDefault();[].forEach.call(box.querySelectorAll("a"),function(x){x.classList.remove("on")});a.classList.add("on");f=a.dataset.f;ap()});au.addEventListener("change",ap);ap()})()</script>')
 
 def pagina():
     d = dados()
     por_mes = {}
     for ev in proximos(d):
         por_mes.setdefault(ev['data'][:7], []).append(ev)
-    blocos = ''.join(f'<h2 class="mes">{MESES[int(m[5:7]) - 1].capitalize()} de {m[:4]}</h2><ul class="evs">{"".join(card(x) for x in evs)}</ul>' for m, evs in por_mes.items())
+    blocos = ''.join(f'<section class="mb"><h2 class="mes">{MESES[int(m[5:7]) - 1].capitalize()} de {m[:4]}</h2><ul class="evs">{"".join(card(x) for x in evs)}</ul></section>' for m, evs in por_mes.items())
     if not blocos: blocos = '<p>Nenhum evento futuro cadastrado no momento.</p>'
     a = d['atualizado']
     atual = f'{int(a[8:10])} de {MESES[int(a[5:7]) - 1]} de {a[:4]}'
@@ -47,7 +55,7 @@ def pagina():
     return ('<h1 class="ptitle">Calendário</h1>'
             f'<p class="lead">Eventos, passeios, provas e campeonatos de ciclismo e mountain bike. Atualizado em {atual}. '
             'Datas e inscrições podem mudar: confirme sempre no site do organizador.</p>'
-            f'<div class="cal"><h2 class="sec">Próximos eventos</h2>{blocos}'
+            f'<div class="cal"><h2 class="sec">Próximos eventos</h2>{FILTRO}{blocos}'
             f'<h2 class="sec">Em Brasília e no DF</h2><ul class="refs">{lista(d["brasilia"])}</ul>'
             f'<h2 class="sec">Onde acompanhar o calendário</h2><ul class="refs">{lista(d["referencias"])}</ul>'
             f'{enc}</div>')
