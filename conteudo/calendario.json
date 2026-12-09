@@ -2729,6 +2729,19 @@
    "df": false,
    "grupo": "audax",
    "incluido": "2026-12-09"
+  },
+  {
+   "data": "2026-12-13",
+   "fim": null,
+   "quando": "Dom, 13 de dezembro de 2026",
+   "nome": "Pedal Alzira / Tapajós + Confraternização do Rebas",
+   "tipo": "Pedal do grupo Rebas",
+   "local": "Jardim Botânico – DF (encontro na Padaria Seleta, DF-140)",
+   "detalhe": "Pedal de encerramento do ano do grupo Rebas do Cerrado, com saída às 8h. Depois das trilhas, encontro de confraternização colaborativo às 12h na Chácara do Arquimedes.",
+   "link": "https://www.rebas.com.br/trilhas/alzira",
+   "fonte": "Rebas do Cerrado",
+   "df": true,
+   "incluido": "2026-12-09"
   }
  ],
  "brasilia": [

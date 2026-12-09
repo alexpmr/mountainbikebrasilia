@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675"><title>Carro invadindo ciclovia em obras ao lado de rodovia</title>
+<rect width="1200" height="675" fill="#ffcc00"/>
+<rect y="380" width="1200" height="295" fill="#6b6b6b"/>
+<rect y="380" width="1200" height="120" fill="#111"/>
+<g fill="#ffcc00"><rect x="40" y="436" width="90" height="10"/><rect x="230" y="436" width="90" height="10"/><rect x="420" y="436" width="90" height="10"/><rect x="610" y="436" width="90" height="10"/><rect x="800" y="436" width="90" height="10"/><rect x="990" y="436" width="90" height="10"/></g>
+<rect y="500" width="1200" height="14" fill="#fff"/>
+<rect y="514" width="1200" height="161" fill="#e6b800"/>
+<g fill="none" stroke="#111" stroke-width="10" stroke-linecap="round"><circle cx="230" cy="600" r="42"/><circle cx="350" cy="600" r="42"/><path d="M230 600 L280 545 L330 545 L350 600 M280 545 L295 600 L330 545 M270 528 L285 545"/></g>
+<g><rect x="560" y="520" width="300" height="70" rx="20" fill="#111"/><path d="M610 520 L650 470 L780 470 L820 520Z" fill="#111"/><path d="M660 480 L700 480 L700 515 L635 515Z M712 480 L770 480 L800 515 L712 515Z" fill="#e6b800"/><circle cx="630" cy="595" r="32" fill="#6b6b6b" stroke="#111" stroke-width="12"/><circle cx="790" cy="595" r="32" fill="#6b6b6b" stroke="#111" stroke-width="12"/></g>
+<g><path d="M960 640 L990 540 L1020 640Z" fill="#111"/><rect x="972" y="575" width="36" height="14" fill="#fff"/><rect x="945" y="636" width="90" height="12" fill="#111"/></g>
+<g fill="#111"><circle cx="1020" cy="170" r="60"/><rect x="1012" y="230" width="16" height="150"/></g>
+<path d="M995 150 L1045 150 L1020 195Z" fill="#ffcc00"/>
+</svg>

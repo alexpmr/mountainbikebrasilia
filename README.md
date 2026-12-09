@@ -35,5 +35,5 @@ fonte_data: 9/12/2026
 Resumo próprio em 1 a 3 parágrafos (aceita **negrito**, *itálico*, [links](https://...) e listas com "- ").
 ```
 Evento em `calendario.json` → `proximos`: `data` (AAAA-MM-DD), `fim` (null ou última data), `quando`, `nome`, `tipo`, `local`, `detalhe`, `link`, `fonte`, `df` (true se for no DF), `incluido` (data de inclusão).
-Audax: `python3 tools/audax.py calendario-2027.md calendario-2026.md` (texto das páginas do Randonneurs Brasil) substitui os eventos `"grupo": "audax"`; eles aparecem numa lista compacta própria no Calendário.
+Audax: `python3 tools/audax.py calendario-2027.md calendario-2026.md` (texto das páginas do Randonneurs Brasil) substitui os eventos `"grupo": "audax"`; eles entram em "Próximos eventos" junto com os demais, por data.
 `gen.py` (que exige o dump antigo) preserva `conteudo/` e `imagens/` e chama `novas.py` no fim.

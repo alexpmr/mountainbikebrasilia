@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675"><title>Mountain bike elétrica numa trilha</title>
+<rect width="1200" height="675" fill="#ffcc00"/>
+<path d="M0 470 L180 380 L330 430 L520 300 L700 410 L880 330 L1050 400 L1200 350 L1200 675 L0 675Z" fill="#e6b800"/>
+<path d="M0 560 Q300 520 600 560 T1200 545 L1200 675 L0 675Z" fill="#111"/>
+<g fill="none" stroke="#111" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="390" cy="420" r="115"/><circle cx="810" cy="420" r="115"/>
+<path d="M390 420 L560 300 L700 300 L810 420"/><path d="M560 300 L600 430 L700 300"/>
+<path d="M545 255 L560 300"/><path d="M515 250 L580 250"/><path d="M700 300 L715 240 L760 235"/></g>
+<rect x="585" y="315" width="110" height="34" rx="14" transform="rotate(-35 640 330)" fill="#111"/>
+<circle cx="600" cy="430" r="34" fill="#111"/><circle cx="600" cy="430" r="14" fill="#ffcc00"/>
+<g fill="#111"><circle cx="390" cy="420" r="12"/><circle cx="810" cy="420" r="12"/></g>
+<path d="M985 120 L940 210 L978 210 L950 290 L1030 180 L990 180 L1015 120Z" fill="#111"/>
+</svg>
