@@ -1,3 +1,6 @@
+window.mtbbFb=function(i){var l=(i.getAttribute('data-fb')||'').split(' ').filter(Boolean);
+ if(l.length){i.setAttribute('data-fb',l.slice(1).join(' '));i.src=l[0];return}
+ var p=i.parentNode;if(p){var s=document.createElement('span');s.className='noimg';s.setAttribute('aria-hidden','true');s.textContent='MtBB';p.replaceChild(s,i)}};
 (function(){
 var bar=document.querySelector('.bar'),bg=document.querySelector('.burger');
 if(bg)bg.addEventListener('click',function(){var o=bar.classList.toggle('open');bg.setAttribute('aria-expanded',o)});

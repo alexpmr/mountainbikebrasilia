@@ -80,10 +80,23 @@ def rel(u):
     return re.sub(r'https?://(www\.)?mountainbikebrasilia\.com\.br', '', u or '')
 
 # ---- anexos / miniaturas
+FB = {}
 def attachment_thumb(aid):
-    # usa a imagem original (as miniaturas de 150px ficam borradas nos cartões)
+    # usa a imagem original; guarda um tamanho menor como alternativa caso o original falte no servidor
     a = P.get(aid)
-    return rel(a['guid']) if a else None
+    if not a: return None
+    full = rel(a['guid'])
+    mt = meta[aid].get('_wp_attachment_metadata') or ''
+    m = re.search(r's:4:"file";s:\d+:"([^"]+)"', mt)
+    if m:
+        d = '/uploads/' + os.path.dirname(m.group(1)) + '/'
+        sz = sorted((int(w), fl) for nm, fl, w in re.findall(r's:\d+:"([\w-]+)";a:\d+:\{s:4:"file";s:\d+:"([^"]+)";s:5:"width";i:(\d+);', mt))
+        if sz: FB[full] = ' '.join(d + fl for w, fl in reversed(sz))
+    return full
+def thumb_img(th):
+    if not th: return '<span class="noimg" aria-hidden="true">MtBB</span>'
+    fb = FB.get(th)
+    return f'<img src="{esc(th)}" alt="" loading="lazy"' + (f' data-fb="{esc(fb)}"' if fb else '') + ' onerror="mtbbFb(this)">'
 def strip_tags(s):
     s = re.sub(r'\[/?[a-zA-Z_][^\]]*\]', ' ', s)
     s = re.sub(r'<(script|style)[^>]*>.*?</\1>', ' ', s, flags=re.S)
@@ -256,7 +269,7 @@ def meta_html(p):
     return f'<p class="meta"><time datetime="{dt[:10]}T{dt[11:16]}">{fdatetime(dt)}</time></p><p class="tags">{tags_html(p)}</p>'
 def item_html(p, big=False):
     th = post_thumb(p)
-    img = f'<img src="{esc(th)}" alt="" loading="lazy">' if th else '<span class="noimg" aria-hidden="true">MtBB</span>'
+    img = thumb_img(th)
     dt = p['post_date']
     return (f'<article class="item{" big" if big else ""}"><a class="th" href="{post_path(p)}" tabindex="-1" aria-hidden="true">{img}</a><div class="tx">'
             f'<p class="meta"><time datetime="{dt[:10]}T{dt[11:16]}">{fdatetime(dt)}</time></p>'
@@ -325,7 +338,7 @@ def main():
         if near:
             def rc(q):
                 th = post_thumb(q)
-                im = f'<img src="{esc(th)}" alt="" loading="lazy">' if th else '<span class="noimg" aria-hidden="true">MtBB</span>'
+                im = thumb_img(th)
                 return f'<a class="rc" href="{post_path(q)}"><span class="rimg">{im}</span><span class="rt">{esc(q["post_title"])}</span><small>{fdate(q["post_date"])}</small></a>'
             rel_html = '<section class="related"><h2>Leia também</h2><div class="rel">' + ''.join(rc(posts[j]) for j in sorted(near)) + '</div></section>'
         body = f'{cr}<article class="post"><h1>{esc(p["post_title"])}</h1>{meta_html(p)}<div class="body">{body_html}</div></article>{rel_html}{pn}'
