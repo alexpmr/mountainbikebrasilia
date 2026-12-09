@@ -2,12 +2,12 @@
 """Notícias novas e calendário do Mountain Bike Brasília (sem depender do dump antigo).
 
 Fonte dos dados:
-  conteudo/noticias/AAAA-MM-DD-slug.md   uma notícia por arquivo (formato no README)
+  conteudo/noticias/AAAA-MM-DD-slug.md   uma notícia por arquivo (formato no README); página em /noticias/<slug>/
   conteudo/calendario.json               eventos da página /calendario/
   imagens/noticias/                      imagens das notícias (servidas em /imagens/noticias/)
 
 Rode na raiz do repositório:  python3 tools/novas.py
-Gera/atualiza: página de cada notícia (/AAAA/MM/DD/slug/), /noticias/atuais/ (com paginação),
+Gera/atualiza: página de cada notícia (/noticias/slug/), /noticias/atuais/ (com paginação),
 bloco "jornal" no topo da Home e de /noticias/, /calendario/, assets/search.json e sitemap.xml.
 Pode rodar quantas vezes quiser (idempotente). Só Python 3 padrão.
 """
@@ -24,6 +24,7 @@ ASSUNTOS = {'competicoes': 'Competições e atletas', 'equipamentos': 'Equipamen
 OBRIG = ('titulo', 'publicado', 'assunto', 'fonte', 'fonte_url')
 POR_PAG = 12
 INI, FIM = '<!--novas:ini-->', '<!--novas:fim-->'
+MARCA = '<!--novas:pagina-->'  # marca as páginas geradas por este script
 
 def esc(s): return html.escape(s or '', quote=True)
 def fdate(s):
@@ -53,7 +54,12 @@ def ler(fp):
     if not mm: raise SystemExit(f'{fp}: nome deve ser AAAA-MM-DD-slug.md (slug minúsculo, sem acento)')
     if meta.get('imagem') and not os.path.exists(os.path.join(RAIZ, meta['imagem'].lstrip('/'))):
         raise SystemExit(f'{fp}: imagem não encontrada: {meta["imagem"]}')
-    meta['url'] = f'/{mm.group(1)}/{mm.group(2)}/{mm.group(3)}/{mm.group(4)}/'
+    slug = mm.group(4)
+    if slug in ('atuais', 'page'): raise SystemExit(f'{fp}: slug reservado: {slug}')
+    pag = os.path.join(RAIZ, 'noticias', slug, 'index.html')
+    if os.path.exists(pag) and MARCA not in open(pag, encoding='utf-8').read():
+        raise SystemExit(f'{fp}: já existe uma postagem antiga em /noticias/{slug}/; escolha outro slug')
+    meta['url'] = f'/noticias/{slug}/'
     meta['corpo'] = m.group(2).strip()
     meta['arquivo'] = nome
     return meta
@@ -196,7 +202,7 @@ def pagina_noticia(n, ns, i):
          (f'<a class="nx" href="{newer["url"]}"><small>Próxima ›</small>{esc(newer["titulo"])}</a>' if newer else '<span></span>') + '</div>'
     body = (f'{cr}<article class="post"><h1>{esc(tit)}</h1><p class="meta"><time datetime="{dt[:16]}">{fdatetime(dt)}</time></p>'
             f'<p class="tags">{tags(n)}</p><div class="body">{fig}{paragrafos(n["corpo"])}{fonte}</div></article>{rel_html}{pn}')
-    escreve(n['url'], layout(tit, body, n['url'], ns, resumo(n, 30), n.get('imagem'), 'noticias', 'article'))
+    escreve(n['url'], layout(tit, body, n['url'], ns, resumo(n, 30), n.get('imagem'), 'noticias', 'article').replace('<html', MARCA + '<html', 1))
 
 def pagina_lista(ns):
     total = max(1, -(-len(ns) // POR_PAG))

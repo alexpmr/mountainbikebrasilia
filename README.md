@@ -8,13 +8,14 @@ Mesma identidade visual (amarelo, logo, menu preto), mesmas URLs (`/AAAA/MM/DD/s
 - `tools/`: scripts que geraram o site (`extract.py` lê o dump `.sql`, `gen.py` escreve as páginas).
 
 ## Organização do conteúdo
+- URLs: posts em `/noticias/<slug>/` e `/trilhas/<slug>/` (as antigas `/AAAA/MM/DD/<slug>/` redirecionam via .htaccess).
 - **Notícias** reúne notícias, relatos, artigos e dicas (filtros por Tipo e por Assunto).
 - **Mídia** reúne Fotos (álbuns) e Vídeos (abas). /fotos/ e /videos/ redirecionam para /midia/.
 - Cada post tem um *Assunto* (ver `tools/classify.py`); páginas em /assunto/<slug>/.
 
 ## Notícias novas e calendário (desde dez/2026)
 O arquivo antigo (2012–2013) não muda. Conteúdo novo fica em `conteudo/` e é aplicado por `python3 tools/novas.py` (só Python padrão, pode rodar várias vezes):
-- **Notícia**: `conteudo/noticias/AAAA-MM-DD-slug.md` → página em `/AAAA/MM/DD/slug/`, bloco "Notícias do ciclismo" no topo da Home, bloco "Mais recentes" em `/noticias/`, lista completa em `/noticias/atuais/`, busca e sitemap.
+- **Notícia**: `conteudo/noticias/AAAA-MM-DD-slug.md` → página em `/noticias/slug/` (slug não pode repetir um post antigo), bloco "Notícias do ciclismo" no topo da Home, bloco "Mais recentes" em `/noticias/`, lista completa em `/noticias/atuais/`, busca e sitemap.
 - **Imagem**: `imagens/noticias/<mesmo nome>.(jpg|svg)` (servida em `/imagens/noticias/`).
 - **Calendário**: `conteudo/calendario.json` → `/calendario/` e quadro "Agenda" na Home. Eventos com data (ou `fim`) já passada somem sozinhos.
 

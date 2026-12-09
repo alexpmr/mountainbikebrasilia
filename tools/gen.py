@@ -49,9 +49,12 @@ def page_path(p):
     while par and par != '0' and par in P:
         parts.append(P[par]['post_name']); par = P[par]['post_parent']
     return '/' + '/'.join(reversed(parts)) + '/'
-def post_path(p):
+def old_post_path(p):
     y, m, dd = p['post_date'][:10].split('-')
     return f"/{y}/{m}/{dd}/{p['post_name']}/"
+def post_path(p):
+    # novo formato: /noticias/<slug>/ ou /trilhas/<slug>/ (sem data na URL)
+    return f"/{post_section(p)}/{p['post_name']}/"
 def cat_path(c): return f"/category/{c['slug']}/"
 NEWS_SLUGS = ['noticias', 'trilhas-e-rumos', 'artigos', 'dicas-e-truques']   # tudo isso vira "Notícias"
 CAT_LABEL = {'trilhas-e-rumos': 'Relatos', 'dicas-e-truques': 'Dicas'}
@@ -65,6 +68,8 @@ def yt_id(p):
     m = re.search(r'(?:youtube(?:-nocookie)?\.com/(?:embed/|v/|watch\?[^"\s]*?v=)|youtu\.be/)([A-Za-z0-9_-]{11})', p['post_content'])
     return m.group(1) if m else None
 URL_BY_ID = {p['ID']: post_path(p) for p in posts}
+OLD2NEW = {old_post_path(p): post_path(p) for p in posts}
+assert len(set(OLD2NEW.values())) == len(OLD2NEW), 'slugs repetidos'
 URL_BY_ID.update({p['ID']: page_path(p) for p in pages})
 GAL_URL = {}
 for g in d['mt_ngg_gallery']:
@@ -201,6 +206,8 @@ def render(content):
     c = re.sub(r'https?://(www\.)?mountainbikebrasilia\.com\.br/\?cat=(\d+)', lambda m: cat_path(CATS[m.group(2)]) if m.group(2) in CATS else '/', c)
     c = re.sub(r'(<iframe[^>]*\ssrc=["\'])http://', r'\1https://', c)
     c = rel_all(c)
+    c = re.sub(r'(href=["\'])(/\d{4}/\d\d/\d\d/[^"\'/?#]+/?)', lambda m: m.group(1) + OLD2NEW.get(m.group(2) if m.group(2).endswith('/') else m.group(2) + '/', m.group(2)), c)
+    c = re.sub(r'<a [^>]*href=["\']/\d{4}/\d\d/\d\d/[^"\'/?#]+/?["\'][^>]*>(.*?)</a>', lambda m: m.group(0) if False else m.group(1), c, flags=re.S)
     # galerias NextGEN "attach_to_post": o conteudo nao existe no backup -> remove o marcador e o titulo orfao
     c = re.sub(r'<img[^>]*nextgen-attach_to_post[^>]*>', '', c)
     c = re.sub(r'<(h[1-6]|p|strong|b)>\s*(?:<(?:strong|b)>)?\s*(?:Galeria|Fotos|Mais fotos)[^<]{0,30}:?\s*(?:</(?:strong|b)>)?\s*</\1>\s*(?:<br\s*/?>\s*)*(?=\s*(?:</p>)?\s*$)', '', c.rstrip()) if 'ngg_displayed' not in c else c
@@ -433,7 +440,7 @@ def main():
             if u not in ('/', '/fotos/', '/videos/') and BASE + u not in urls and '/page/' not in u: urls.append(BASE + u)
     open(OUT + '/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{esc(u)}</loc></url>' for u in urls) + '</urlset>')
     open(OUT + '/robots.txt', 'w').write(f'User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n')
-    open(OUT + '/.htaccess', 'w').write('ErrorDocument 404 /404.html\nOptions -Indexes\nDirectoryIndex index.html\nRedirectMatch 301 ^/fotos/?$ /midia/#fotos\nRedirectMatch 301 ^/videos/?$ /midia/#videos\n<FilesMatch "^(README\\.md|\\.gitignore)$">\nRequire all denied\n</FilesMatch>\n<IfModule mod_deflate.c>\nAddOutputFilterByType DEFLATE text/html text/css application/javascript application/json application/xml\n</IfModule>\n<IfModule mod_expires.c>\nExpiresActive On\nExpiresByType image/jpeg "access plus 1 year"\nExpiresByType image/png "access plus 1 year"\nExpiresByType text/css "access plus 1 month"\nExpiresByType application/javascript "access plus 1 month"\n</IfModule>\n')
+    open(OUT + '/.htaccess', 'w').write('ErrorDocument 404 /404.html\nOptions -Indexes\nDirectoryIndex index.html\nRedirectMatch 301 ^/fotos/?$ /midia/#fotos\nRedirectMatch 301 ^/videos/?$ /midia/#videos\n' + ''.join('RedirectMatch 301 ^%s/?$ %s' % (o.rstrip(chr(47)).replace('.', chr(92)+'.'), n) + chr(10) for o, n in sorted(OLD2NEW.items())) + '<FilesMatch "^(README\\.md|\\.gitignore)$">\nRequire all denied\n</FilesMatch>\n<IfModule mod_deflate.c>\nAddOutputFilterByType DEFLATE text/html text/css application/javascript application/json application/xml\n</IfModule>\n<IfModule mod_expires.c>\nExpiresActive On\nExpiresByType image/jpeg "access plus 1 year"\nExpiresByType image/png "access plus 1 year"\nExpiresByType text/css "access plus 1 month"\nExpiresByType application/javascript "access plus 1 month"\n</IfModule>\n')
     print('posts', len(posts), 'urls', len(urls))
 
 def tracklist():
