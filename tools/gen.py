@@ -111,7 +111,7 @@ def excerpt(p, n=45):
     return ' '.join(w[:n]) + (' …' if len(w) > n else '')
 MISSING_COVER = set(l.strip() for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'missing_cover.txt')) if l.strip())
 def _missing_cover(u):
-    return bool(u) and u.replace('/uploads/', '', 1) in MISSING_COVER
+    return bool(u) and re.sub(r'^/?(?:wp-content/)?uploads/', '', u) in MISSING_COVER
 def post_thumb(p):
     tid = meta[p['ID']].get('_thumbnail_id')
     if tid:
