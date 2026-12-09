@@ -8,6 +8,7 @@ Mesma identidade visual (amarelo, logo, menu preto), mesmas URLs (`/AAAA/MM/DD/s
 - `tools/`: scripts que geraram o site (`extract.py` lê o dump `.sql`, `gen.py` escreve as páginas).
 
 ## Organização do conteúdo
+- URLs: posts em `/noticias/<slug>/` e `/trilhas/<slug>/` (as antigas `/AAAA/MM/DD/<slug>/` redirecionam via .htaccess).
 - **Notícias** reúne notícias, relatos, artigos e dicas (filtros por Tipo e por Assunto).
 - **Mídia** reúne Fotos (álbuns) e Vídeos (abas). /fotos/ e /videos/ redirecionam para /midia/.
 - Cada post tem um *Assunto* (ver `tools/classify.py`); páginas em /assunto/<slug>/.
