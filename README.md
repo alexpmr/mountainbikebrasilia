@@ -3,6 +3,6 @@
 Site estático (HTML/CSS/JS, sem WordPress) gerado a partir do banco do site antigo.
 Mesma identidade visual (amarelo, logo, menu preto), mesmas URLs (`/AAAA/MM/DD/slug/`, `/category/...`, `/fotos/...`).
 
-- Fotos, galerias e arquivos GPX **não estão no repositório**: continuam no servidor em `/wp-content/uploads`, `/wp-content/gallery` e `/wp-content/uploads/gpx`.
+- Fotos, galerias e arquivos GPX **não estão no repositório**: ficam só no servidor, em `public_html/uploads` (inclui `uploads/gpx`) e `public_html/gallery`. Não versionar essas pastas.
 - Busca: `assets/search.json` + `assets/search.js` (no navegador). Mapas das trilhas: Leaflet + `assets/gpx.js`.
 - `tools/`: scripts que geraram o site (`extract.py` lê o dump `.sql`, `gen.py` escreve as páginas).

@@ -1,0 +1,11 @@
+# midia fica so no servidor
+/uploads/
+/gallery/
+/wp-content/
+# lixo local
+.DS_Store
+Thumbs.db
+*.bak
+*.log
+*.GOTMLS
+__pycache__/
