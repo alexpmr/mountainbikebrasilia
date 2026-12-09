@@ -6,7 +6,7 @@ var fmt=function(n){return String(n).replace('.',',')};
 function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 var map=L.map('tmap',{scrollWheelZoom:false,zoomControl:true}).setView([-15.78,-47.93],10);
 var base={
- 'Mapa':L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap · © CARTO',maxZoom:19,subdomains:'abcd'}),
+ 'Mapa':L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:19}),
  'Satélite':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'Imagens © Esri, Maxar, Earthstar Geographics',maxZoom:18}),
  'Relevo':L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap · OpenTopoMap (CC-BY-SA)',maxZoom:17,subdomains:'abc'})};
 base['Mapa'].addTo(map);L.control.layers(base,null,{position:'topright'}).addTo(map);

@@ -379,7 +379,7 @@ def main():
         path = page_path(p)
         c = p['post_content']
         if p['post_name'] == 'tracklogs':
-            write('/tracklogs/', layout('Trilhas e tracklogs', trilhas.pagina(track_items()), '/tracklogs/', 'Mapa interativo das trilhas e cicloviagens de Brasília, Goiás e outras regiões, com tracklogs GPX.', '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">', '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><script src="/assets/trilhas.js" defer></script>', section='trilhas', side=False))
+            write('/tracklogs/', layout('Trilhas e tracklogs', trilhas.pagina(track_items()), '/tracklogs/', 'Mapa interativo das trilhas e cicloviagens de Brasília, Goiás e outras regiões, com tracklogs GPX.', '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">', '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><script src="/assets/trilhas.js?v=2" defer></script>', section='trilhas', side=False))
             continue
         elif p['post_name'] == 'contato':
             body_html = ('<p>Fale com o Mountain Bike Brasília pelo e-mail <a id="em" href="#">(ative o JavaScript para ver o endereço)</a>.</p>'
