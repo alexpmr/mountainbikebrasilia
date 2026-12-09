@@ -240,9 +240,10 @@ def main():
     for i, n in enumerate(ns): pagina_noticia(n, ns, i)
     extra = pagina_lista(ns)
     evs = calendario.proximos()
+    agenda = [x for x in evs if x.get('grupo') != 'audax'] or evs
     escreve('/calendario/', layout('Calendário de eventos de ciclismo', calendario.pagina(), '/calendario/', ns,
                                    'Calendário de eventos, passeios, provas e campeonatos de ciclismo e mountain bike.', section='calendario'))
-    injeta('/', bloco_home(ns, evs), '<main id="conteudo">', ns, h1_arquivo='<h2 class="ptitle arq">Do arquivo do site (2012–2013)</h2>')
+    injeta('/', bloco_home(ns, agenda), '<main id="conteudo">', ns, h1_arquivo='<h2 class="ptitle arq">Do arquivo do site (2012–2013)</h2>')
     injeta('/noticias/', bloco_noticias(ns), '<div class="list">', ns, antes_de=True)
     busca(ns)
     sitemap([n['url'] for n in reversed(ns)] + extra)

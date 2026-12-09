@@ -165,3 +165,7 @@ iframe{max-width:100%}
 .post .fonte{font-size:14px;border-top:1px solid var(--line);padding-top:10px;margin-top:20px}
 .tag.df{background:var(--y);color:#000}
 @media(max-width:720px){.agenda ul{grid-template-columns:1fr}}
+.cal h3.mes{font-size:14px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);margin:18px 0 6px}
+.audax{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.audax li{display:grid;grid-template-columns:52px minmax(0,1fr) 34px;gap:10px;padding:6px 4px;border-bottom:1px solid var(--line);font-size:14px}
+.audax .ad{font-weight:700;font-variant-numeric:tabular-nums}.audax .au{color:var(--mut);text-align:right}
