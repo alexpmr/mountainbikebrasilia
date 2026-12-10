@@ -40,7 +40,7 @@ FILTRO = ('<div class="chips" id="evf"><span class="lab">Onde</span><a href="#" 
           'function ap(){var n=0;[].forEach.call(document.querySelectorAll(".ev"),function(l){var d=l.dataset.df==="1",ok=(f==="all"||d)&&(au.checked||l.dataset.g!=="audax");l.style.display=ok?"":"none";if(ok)n++});'
           '[].forEach.call(document.querySelectorAll(".mb"),function(m){var v=[].some.call(m.querySelectorAll(".ev"),function(l){return l.style.display!=="none"});m.style.display=v?"":"none"});'
           'document.getElementById("evn").textContent=n+(n===1?" evento":" eventos")+(n?"":" — nenhum com esse filtro")}'
-          'box.addEventListener("click",function(e){var t=e.target.closest("#evaud");if(t){e.preventDefault();au.checked=!au.checked;t.classList.toggle("on",au.checked);t.setAttribute("aria-checked",au.checked);ap();return}var a=e.target.closest("a[data-f]");if(!a)return;e.preventDefault();[].forEach.call(box.querySelectorAll("a[data-f]"),function(x){x.classList.remove("on")});a.classList.add("on");f=a.dataset.f;ap()});ap()})()</script>')
+          'box.addEventListener("click",function(e){var t=e.target.closest("#evaud");if(t){e.preventDefault();au.checked=!au.checked;t.classList.toggle("on",au.checked);t.setAttribute("aria-checked",au.checked);ap();return}var a=e.target.closest("a[data-f]");if(!a)return;e.preventDefault();[].forEach.call(box.querySelectorAll("a[data-f]"),function(x){x.classList.remove("on")});a.classList.add("on");f=a.dataset.f;ap()});document.addEventListener("DOMContentLoaded",ap)})()</script>')
 
 def pagina():
     d = dados()
