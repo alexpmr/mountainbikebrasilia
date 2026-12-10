@@ -44,10 +44,9 @@ Rebas: `python3 tools/rebas.py agenda.md` (texto de https://www.rebas.com.br/age
 **Regra do dono do site:** nenhum link do site (calendário, notícias, fontes) pode apontar para `mtbbrasilia.com.br`. Não cite esse domínio como fonte nem como referência.
 
 ## Estatísticas de acesso (/stats/)
-Painel com senha em `/stats/` (PHP + SQLite, sem serviços externos e sem cookies de rastreamento). Mostra páginas vistas, visitantes, visitas, por hora/dia/semana/mês/ano, mapa de calor dia×hora, mapa e tabelas de cidades/estados/países, origem, páginas, aparelhos, navegadores, sistemas, tela e idioma. Clicar numa linha filtra o painel inteiro.
-- **Fonte "script do site"**: `assets/site.js` envia uma página vista para `stats/hit.php` a cada carregamento (só navegadores reais). É a fonte contínua.
-- **Fonte "log do servidor"**: a Hostinger não deixa o PHP ler os logs brutos; ela guarda 7 dias em hPanel → Analytics → Access logs. Baixe o CSV e importe em *Gerenciar dados* (inclui robôs, arquivos e erros 404; repetições são ignoradas).
-- **Primeiro acesso**: a página gera o código da senha; cole-o em `senha.txt` na pasta de dados (o caminho aparece na tela).
-- **Localização**: base gratuita DB-IP City Lite (CC BY 4.0), baixada pelo botão em *Gerenciar dados*; atualize uma vez por mês.
-- Dados ficam em `../mtbb-stats/`, ao lado de `public_html` (ou em `stats/dados/`, bloqueada por .htaccess). O IP é guardado sem o último número.
-- Para não contar os próprios acessos: *Gerenciar dados* → "Não contar os acessos deste navegador".
+Painel **público** (sem senha, só leitura) em `/stats/` (PHP + SQLite, sem cookies de rastreamento). Mostra páginas vistas, visitantes, visitas, por hora/dia/semana/mês/ano, mapa de calor dia×hora, mapa e tabelas de cidades/estados/países, origem, páginas, aparelhos, navegadores, sistemas, tela e idioma. Clicar numa linha filtra o painel inteiro. Não há nenhuma ação de escrita no painel.
+- **Fonte "script do site"**: `assets/site.js` envia uma página vista para `stats/hit.php` a cada carregamento (só navegadores reais).
+- **Fonte "log do servidor"**: a Hostinger guarda só 7 dias em hPanel → Analytics → Access logs. Baixe o CSV e coloque-o, pelo Gerenciador de Arquivos, em `mtbb-stats/importar/` (pasta ao lado de `public_html`). Ele é importado na próxima abertura do painel e movido para `importar/feitos/`; repetições são ignoradas. Horários são lidos como UTC; se o arquivo estiver em horário de Brasília, inclua `br` no nome.
+- **Localização**: base gratuita DB-IP City Lite (CC BY 4.0), baixada e atualizada sozinha (quando falta ou tem mais de 35 dias).
+- Dados ficam em `../mtbb-stats/`, ao lado de `public_html` (ou em `stats/dados/`, bloqueada por .htaccess). O IP é guardado sem o último número e nunca é exibido.
+- Para não contar os próprios acessos: em "Sobre estes dados", "Não contar os acessos deste navegador".
