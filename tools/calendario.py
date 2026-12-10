@@ -52,10 +52,11 @@ def pagina():
     a = d['atualizado']
     atual = f'{int(a[8:10])} de {MESES[int(a[5:7]) - 1]} de {a[:4]}'
     enc = f'<h2 class="sec">Encerrados recentemente</h2><ul class="refs">{lista(d["encerrados"])}</ul>' if d.get('encerrados') else ''
+    br_sec = f'<h2 class="sec">Em Brasília e no DF</h2><ul class="refs">{lista(d["brasilia"])}</ul>' if d.get('brasilia') else ''
     return ('<h1 class="ptitle">Calendário</h1>'
             f'<p class="lead">Eventos, passeios, provas e campeonatos de ciclismo e mountain bike. Atualizado em {atual}. '
             'Datas e inscrições podem mudar: confirme sempre no site do organizador.</p>'
             f'<div class="cal"><h2 class="sec">Próximos eventos</h2>{FILTRO}{blocos}'
-            (f'<h2 class="sec">Em Brasília e no DF</h2><ul class="refs">{lista(d["brasilia"])}</ul>' if d.get('brasilia') else '')
+            f'{br_sec}'
             f'<h2 class="sec">Onde acompanhar o calendário</h2><ul class="refs">{lista(d["referencias"])}</ul>'
             f'{enc}</div>')
