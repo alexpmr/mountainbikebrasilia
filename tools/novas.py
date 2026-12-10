@@ -5,6 +5,8 @@ Fonte dos dados:
   conteudo/noticias/AAAA-MM-DD-slug.md   uma notícia por arquivo (formato no README); página em /noticias/<slug>/
   conteudo/calendario.json               eventos da página /calendario/
   imagens/noticias/                      imagens das notícias (servidas em /imagens/noticias/)
+  conteudo/fotos/slug.json               álbum novo (formato no README); página em /fotos/<slug>/, destaque em /midia/#fotos
+  imagens/fotos/slug/                    fotos do álbum (NN.jpg) e miniaturas (thumbs/NN.jpg)
 
 Rode na raiz do repositório:  python3 tools/novas.py
 Gera/atualiza: página de cada notícia (/noticias/slug/), /noticias/atuais/ (com paginação),
@@ -251,6 +253,47 @@ def sitemap(extra):
     novos = ''.join(f'<url><loc>{esc(BASE + u)}</loc></url>' for u in extra if f'<loc>{esc(BASE + u)}</loc>' not in s)
     if novos: open(fp, 'w', encoding='utf-8').write(s.replace('</urlset>', novos + '</urlset>'))
 
+# ---------- álbuns de fotos novos (conteudo/fotos/*.json)
+def albuns():
+    pasta = os.path.join(RAIZ, 'conteudo', 'fotos')
+    out = []
+    if not os.path.isdir(pasta): return out
+    for f in sorted(os.listdir(pasta)):
+        if not f.endswith('.json'): continue
+        slug = f[:-5]
+        if not re.match(r'[a-z0-9-]+$', slug): raise SystemExit(f'conteudo/fotos/{f}: nome deve ser slug minúsculo, sem acento')
+        a = json.load(open(os.path.join(pasta, f), encoding='utf-8'))
+        if not a.get('titulo') or not a.get('fotos'): raise SystemExit(f'conteudo/fotos/{f}: faltam titulo ou fotos')
+        pag = os.path.join(RAIZ, 'fotos', slug, 'index.html')
+        if os.path.exists(pag) and MARCA not in open(pag, encoding='utf-8').read():
+            raise SystemExit(f'conteudo/fotos/{f}: já existe um álbum antigo em /fotos/{slug}/; escolha outro nome')
+        base = f'/imagens/fotos/{slug}/'
+        for x in a['fotos']:
+            for q in (x['arquivo'], 'thumbs/' + x['arquivo']):
+                if not os.path.exists(os.path.join(RAIZ, base.strip('/'), q)): raise SystemExit(f'conteudo/fotos/{f}: imagem não encontrada: {base}{q}')
+        a.update(slug=slug, url=f'/fotos/{slug}/', base=base, capa=base + a.get('capa', a['fotos'][0]['arquivo']))
+        out.append(a)
+    return out
+
+def pagina_album(a, ns):
+    g = 'n-' + a['slug']
+    fotos = ''.join(f'<a href="{a["base"]}{esc(x["arquivo"])}" class="lb" data-g="{g}" title="{esc(x.get("legenda", ""))}">'
+                    f'<img src="{a["base"]}thumbs/{esc(x["arquivo"])}" alt="{esc(x.get("legenda", ""))}" loading="lazy"></a>' for x in a['fotos'])
+    desc = f'<p>{esc(a["descricao"])}</p>' if a.get('descricao') else ''
+    body = (f'<nav class="crumbs" aria-label="Você está em"><a href="/">Home</a> <span>›</span> <a href="/midia/#fotos">Mídia</a> <span>›</span> <span>{esc(a["titulo"])}</span></nav>'
+            f'<article class="post"><h1>{esc(a["titulo"])}</h1><div class="body">{desc}<div class="gallery">{fotos}</div></div></article>')
+    h = layout(a['titulo'], body, a['url'], ns, a.get('descricao', ''), a['capa'], 'midia')
+    h = re.sub(r'<main id="conteudo">(.*)</main><aside class="side">.*?</aside>', lambda m: '<main id="conteudo" class="solo">' + m.group(1) + '</main>', h, count=1, flags=re.S)
+    escreve(a['url'], h.replace('<html', MARCA + '<html', 1))
+
+def bloco_midia(als):
+    if not als: return ''
+    n = sum(len(a['fotos']) for a in als)
+    cards = ''.join(f'<a class="ac" href="{a["url"]}"><span class="im"><img src="{esc(a["capa"])}" alt="" loading="lazy"></span>'
+                    f'<span class="ov"><b>{esc(a["titulo"])}</b><small>{len(a["fotos"])} fotos</small></span></a>' for a in als)
+    return (f'<section class="yr" id="novos"><h2>Novos álbuns<small>{len(als)} {"álbum" if len(als) == 1 else "álbuns"} · {n} fotos</small></h2>'
+            f'<div class="agrid">{cards}</div></section>')
+
 def main():
     ns = todas()
     for i, n in enumerate(ns): pagina_noticia(n, ns, i)
@@ -265,9 +308,12 @@ def main():
         if os.path.exists(os.path.join(RAIZ, 'noticias', sl, 'index.html')):
             sub = [n for n in ns if onde(n) == alvo]
             injeta(f'/noticias/{sl}/', bloco_noticias(sub), '<div class="list">', ns, antes_de=True)
+    als = albuns()
+    for a in als: pagina_album(a, ns)
+    injeta('/midia/', bloco_midia(als), '<section class="yr" id="y', [], antes_de=True)
     busca(ns)
-    sitemap([n['url'] for n in reversed(ns)] + extra)
-    print(f'{len(ns)} notícias, {len(evs)} eventos futuros. OK')
+    sitemap([n['url'] for n in reversed(ns)] + extra + [a['url'] for a in als])
+    print(f'{len(ns)} notícias, {len(als)} álbuns novos, {len(evs)} eventos futuros. OK')
 
 if __name__ == '__main__':
     main()
