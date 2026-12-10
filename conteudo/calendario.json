@@ -2773,18 +2773,7 @@
    "incluido": "2026-12-09"
   }
  ],
- "brasilia": [
-  {
-   "nome": "Passeio Noturno DF",
-   "texto": "Pedal iniciante pelas noites de Brasília, com saída às 20h30 do estacionamento 4 do Parque da Cidade. Os dias da semana variam; confira a agenda.",
-   "link": "https://mtbbrasilia.com.br/event-organizer/passeio-noturno-df/"
-  },
-  {
-   "nome": "Agenda de Pedaladas DF",
-   "texto": "Programação dos principais grupos de pedal do Distrito Federal, com data, horário, percurso e nível de dificuldade.",
-   "link": "https://mtbbrasilia.com.br/agenda/"
-  }
- ],
+ "brasilia": [],
  "encerrados": [
   {
    "nome": "CiMTB 2026 — Copa Internacional de MTB (30 anos)",

@@ -39,3 +39,6 @@ Evento em `calendario.json` → `proximos`: `data` (AAAA-MM-DD), `fim` (null ou 
 Audax: `python3 tools/audax.py calendario-2027.md calendario-2026.md` (texto das páginas do Randonneurs Brasil) substitui os eventos `"grupo": "audax"`; eles entram em "Próximos eventos" junto com os demais, por data.
 Rebas: `python3 tools/rebas.py agenda.md` (texto de https://www.rebas.com.br/agenda via Firecrawl) substitui os eventos `"grupo": "rebas"` (um cartão por evento, link para a página "Detalhes"; os já realizados e os que sumiram da agenda saem).
 `gen.py` (que exige o dump antigo) preserva `conteudo/` e `imagens/` e chama `novas.py` no fim.
+
+
+**Regra do dono do site:** nenhum link do site (calendário, notícias, fontes) pode apontar para `mtbbrasilia.com.br`. Não cite esse domínio como fonte nem como referência.
