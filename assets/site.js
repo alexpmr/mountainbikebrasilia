@@ -21,3 +21,7 @@ var tf=document.getElementById('tf');
 if(tf)tf.addEventListener('input',function(){var q=tf.value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
  document.querySelectorAll('.tracks li').forEach(function(li){var s=li.textContent.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');li.style.display=s.indexOf(q)<0?'none':''})});
 })();
+// estatísticas de acesso (/stats): uma página vista por carregamento, sem cookies
+(function(){try{if(localStorage.getItem('mtbb_nostats')==='1'||navigator.webdriver)return}catch(e){}
+ var d=new FormData();d.append('p',location.pathname);d.append('r',document.referrer);d.append('w',screen.width||0);d.append('l',navigator.language||'');
+ if(navigator.sendBeacon)navigator.sendBeacon('/stats/hit.php',d);else fetch('/stats/hit.php',{method:'POST',body:d,keepalive:true}).catch(function(){})})();
