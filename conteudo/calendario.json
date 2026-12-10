@@ -2785,6 +2785,20 @@
    "df": true,
    "grupo": "agon",
    "incluido": "2026-12-09"
+  },
+  {
+   "data": "2026-12-10",
+   "fim": null,
+   "quando": "Qui, 10 de dezembro de 2026",
+   "nome": "Pedal Noturno Pré-Intermediário (Pedala Mangueiral)",
+   "tipo": "Pedal noturno",
+   "local": "Concentração em frente ao Comércio da Quadra 10 do Mangueiral – DF",
+   "detalhe": "Concentração às 19h30 e partida às 19h50. Percurso: Mangueiral, Descida da 23, Ponte JK, ciclovia do CCBB, Concha Acústica (Vila Planalto) e Subida da JK; cerca de 42 km. Use capacete, luvas e leve o celular. Em caso de chuva, o pedal é cancelado.",
+   "link": "",
+   "fonte": "Cartaz do evento (Pedala Mangueiral)",
+   "df": true,
+   "grupo": "pedala-mangueiral",
+   "incluido": "2026-12-10"
   }
  ],
  "brasilia": [],

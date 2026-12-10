@@ -1,4 +1,3 @@
 User-agent: *
 Allow: /
-Disallow: /stats/
 Sitemap: https://www.mountainbikebrasilia.com.br/sitemap.xml
