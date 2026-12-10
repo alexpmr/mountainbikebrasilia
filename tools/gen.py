@@ -248,7 +248,7 @@ def layout(title, body, path, desc='', extra_head='', extra_body='', og_img=None
     full_title = 'Mountain Bike Brasília' if path == '/' else f'{title} « Mountain Bike Brasília'
     desc = esc(desc or 'Mountain bike e cicloturismo em Brasília: trilhas, tracklogs, relatos, fotos e notícias.')
     canon = BASE + path
-    img = f'<meta property="og:image" content="{BASE}{esc(og_img)}">' if og_img and og_img.startswith('/') else ''
+    img = f'<meta property="og:image" content="{BASE}{esc(og_img)}">' if og_img and og_img.startswith('/') else f'<meta property="og:image" content="{BASE}/assets/compartilhar.png"><meta property="og:image:width" content="600"><meta property="og:image:height" content="600">'
     main = f'<div class="cols"><main id="conteudo">{body}</main>{sidebar()}</div>' if side else f'<main id="conteudo" class="solo">{body}</main>'
     return f'''<!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
