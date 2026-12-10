@@ -3,6 +3,7 @@ Options -Indexes
 DirectoryIndex index.html
 RedirectMatch 301 ^/fotos/?$ /midia/#fotos
 RedirectMatch 301 ^/videos/?$ /midia/#videos
+RedirectMatch 301 ^/fotos/acervo-do-grupo/?$ /fotos/fundo-do-bau/
 RedirectMatch 301 ^/noticias/brasil/?$ /noticias/
 RedirectMatch 301 ^/2012/08/11/seguindo-os-trilhos/?$ /noticias/seguindo-os-trilhos/
 RedirectMatch 301 ^/2012/08/22/de-brasilia-a-goias-velho-350km-em-3-dias/?$ /noticias/de-brasilia-a-goias-velho-350km-em-3-dias/
