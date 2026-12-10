@@ -16,15 +16,18 @@ var seen={};D.forEach(function(t){if(t.lat==null)return;var k=t.lat.toFixed(3)+'
 var layer=L.layerGroup().addTo(map),track=null,M={},el=document.getElementById('tgrid');
 function pop(t){var st=t.d!=null?'<div class="pst"><span><b>'+fmt(t.d)+'</b> km</span>'+(t.a?'<span><b>'+t.a+'</b> m de subida</span>':'')+'</div>':'';
  return '<div class="pp"><small>'+t.k+' · '+RN[t.r]+'</small><strong>'+esc(t.t)+'</strong>'+st+'<div class="pa"><a class="pb" href="'+t.u+'">Ler relato</a>'+(t.g?'<a class="pb o" href="'+t.g+'" download>Baixar GPX</a>':'')+'</div></div>'}
-function drawTrack(t){if(track){map.removeLayer(track);track=null}if(!t.g)return;
- fetch(t.g).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(x){var d=new DOMParser().parseFromString(x,'application/xml'),p=[].slice.call(d.getElementsByTagName('trkpt'));if(!p.length)p=[].slice.call(d.getElementsByTagName('rtept'));if(!p.length)return;
- var st=Math.max(1,Math.floor(p.length/1500)),ll=[];p.forEach(function(q,i){if(i%st===0)ll.push([+q.getAttribute('lat'),+q.getAttribute('lon')])});
- if(track)map.removeLayer(track);track=L.polyline(ll,{color:'#d4380d',weight:4,opacity:.9}).addTo(map);map.fitBounds(track.getBounds(),{padding:[30,30],maxZoom:14})}).catch(function(){})}
+var pan=document.getElementById('tperfil');
+function hidePanel(){if(track){track.remove();track=null}if(pan){pan.hidden=true;pan.innerHTML=''}}
+function drawTrack(t){hidePanel();if(!t||!t.g||!window.MTBGPX)return;var cur=t;
+ MTBGPX.load(t.g).then(function(d){if(cur!==t||!d.p.length)return;
+  if(pan){pan.hidden=false;pan.innerHTML='<div class="tph"><div><small>'+t.k+' · '+RN[t.r]+'</small><h3><a href="'+t.u+'">'+esc(t.t)+'</a></h3></div><div class="tpa"><a class="pb" href="'+t.u+'">Ler relato</a><a class="pb o" href="'+t.g+'" download>Baixar GPX</a><button type="button" class="tpx" aria-label="Fechar">×</button></div></div><div class="tpb"><div class="elev"></div><div class="stats"></div></div>';
+   pan.querySelector('.tpx').onclick=hidePanel}
+  track=MTBGPX.mount(map,d,pan?pan.querySelector('.elev'):document.createElement('div'),pan?pan.querySelector('.stats'):null,{color:'#d4380d'});
+  map.fitBounds(track.bounds,{padding:[30,30],maxZoom:14})}).catch(function(){})}
 D.forEach(function(t){if(t.lat==null)return;var m=L.circleMarker([t.pl,t.pn],{radius:7,color:'#000',weight:2,fillColor:'#ffcc00',fillOpacity:1});
  m.bindTooltip(esc(t.t)+(t.d!=null?'<br><span class="tt">'+fmt(t.d)+' km'+(t.a?' · +'+t.a+' m':'')+'</span>':''),{direction:'top',offset:[0,-6]});
  m.bindPopup(pop(t),{minWidth:220,maxWidth:280});m.on('click',function(){drawTrack(t)});m.on('mouseover',function(){m.setStyle({radius:10,fillColor:'#fff'})});m.on('mouseout',function(){m.setStyle({radius:7,fillColor:'#ffcc00'})});
  M[t.id]=m});
-map.on('popupclose',function(){if(track){map.removeLayer(track);track=null}});
 var reg='all',q='',via=false;
 function vis(t){return(reg==='all'||t.r===reg)&&(!via||t.k==='Cicloviagem')&&(!q||norm(t.t).indexOf(q)>=0)}
 function render(){layer.clearLayers();var n=0,html='';

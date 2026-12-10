@@ -20,7 +20,7 @@ def pagina(items):
             '<span class="sp"></span><label class="sw"><input type="checkbox" id="onlyviag"> só cicloviagens</label></div>')
     return (f'<h1 class="ptitle">Trilhas</h1><p class="lead">Mapa interativo com os tracklogs publicados aqui. Passe o mouse sobre um ponto para ver o resumo e clique para abrir o trajeto no mapa e ler o relato. Os arquivos GPX estão em cada postagem.</p>'
             + stats +
-            '<div class="tmapwrap"><div id="tmap" role="region" aria-label="Mapa das trilhas"></div><div class="tmapbar"><button id="tfit" type="button">Ver todo o DF</button><button id="tall" type="button">Ver todas</button></div></div>'
+            '<div class="tmapwrap"><div id="tmap" role="region" aria-label="Mapa das trilhas"></div><div class="tmapbar"><button id="tfit" type="button">Ver todo o DF</button><button id="tall" type="button">Ver todas</button></div></div><section id="tperfil" class="tperfil" aria-live="polite" hidden></section>'
             + filt +
             '<p class="tcount" id="tcount" aria-live="polite"></p><input id="tf" class="tfilter" type="search" placeholder="Buscar trilha pelo nome…" aria-label="Buscar trilha">'
             '<div class="tgrid" id="tgrid"></div><noscript><p>Ative o JavaScript para ver o mapa e o filtro.</p></noscript>'

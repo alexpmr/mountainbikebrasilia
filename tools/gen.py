@@ -255,7 +255,7 @@ def layout(title, body, path, desc='', extra_head='', extra_body='', og_img=None
 <title>{esc(full_title)}</title><meta name="description" content="{desc}"><meta name="theme-color" content="#ffcc00">
 <link rel="canonical" href="{canon}"><link rel="icon" href="/assets/favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta property="og:title" content="{esc(full_title)}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:url" content="{canon}">{img}
-<script>document.documentElement.className="js"</script><link rel="stylesheet" href="/assets/site.css?v=20261209b">{extra_head}</head><body>
+<script>document.documentElement.className="js"</script><link rel="stylesheet" href="/assets/site.css?v=20261210a">{extra_head}</head><body>
 <a class="skip" href="#conteudo">Ir para o conteúdo</a>
 <div class="wrap"><header><a href="/" class="logo"><img src="/assets/logo.png" alt="Mountain Bike Brasília — Mountain bike and beer…"></a></header>
 <div class="bar"><button class="burger" aria-label="Abrir menu" aria-expanded="false">☰ Menu</button><nav id="menu">{nav}</nav>
@@ -280,7 +280,7 @@ def write(path, content):
     open(fp, 'w', encoding='utf-8').write(content)
 
 GPX_ASSETS = ('<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">',
-              '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><script src="/assets/gpx.js" defer></script>')
+              '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><script src="/assets/gpx.js?v=3" defer></script>')
 
 def topic_url(k): return '/tracklogs/' if k == 'trilhas' else f'/assunto/{k}/'
 def tags_html(p):
@@ -379,7 +379,7 @@ def main():
         path = page_path(p)
         c = p['post_content']
         if p['post_name'] == 'tracklogs':
-            write('/tracklogs/', layout('Trilhas e tracklogs', trilhas.pagina(track_items()), '/tracklogs/', 'Mapa interativo das trilhas e cicloviagens de Brasília, Goiás e outras regiões, com tracklogs GPX.', '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">', '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><script src="/assets/trilhas.js?v=2" defer></script>', section='trilhas', side=False))
+            write('/tracklogs/', layout('Trilhas e tracklogs', trilhas.pagina(track_items()), '/tracklogs/', 'Mapa interativo das trilhas e cicloviagens de Brasília, Goiás e outras regiões, com tracklogs GPX.', '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">', '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><script src="/assets/gpx.js?v=3" defer></script><script src="/assets/trilhas.js?v=3" defer></script>', section='trilhas', side=False))
             continue
         elif p['post_name'] == 'contato':
             body_html = ('<p>Fale com o Mountain Bike Brasília pelo e-mail <a id="em" href="#">(ative o JavaScript para ver o endereço)</a>.</p>'
