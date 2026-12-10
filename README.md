@@ -44,9 +44,10 @@ Rebas: `python3 tools/rebas.py agenda.md` (texto de https://www.rebas.com.br/age
 **Regra do dono do site:** nenhum link do site (calendário, notícias, fontes) pode apontar para `mtbbrasilia.com.br`. Não cite esse domínio como fonte nem como referência.
 
 ## Estatísticas de acesso (/stats/)
-Painel **público** (sem senha, só leitura) em `/stats/` (PHP + SQLite, sem cookies de rastreamento). Mostra páginas vistas, visitantes, visitas, por hora/dia/semana/mês/ano, mapa de calor dia×hora, mapa e tabelas de cidades/estados/países, origem, páginas, aparelhos, navegadores, sistemas, tela e idioma. Clicar numa linha filtra o painel inteiro. Não há nenhuma ação de escrita no painel.
-- **Fonte "script do site"**: `assets/site.js` envia uma página vista para `stats/hit.php` a cada carregamento (só navegadores reais).
-- **Fonte "log do servidor"**: a Hostinger guarda só 7 dias em hPanel → Analytics → Access logs. Baixe o CSV e coloque-o, pelo Gerenciador de Arquivos, em `mtbb-stats/importar/` (pasta ao lado de `public_html`). Ele é importado na próxima abertura do painel e movido para `importar/feitos/`; repetições são ignoradas. Horários são lidos como UTC; se o arquivo estiver em horário de Brasília, inclua `br` no nome.
+Painel **público** (sem senha, só leitura) em `/stats/` (PHP + SQLite, sem cookies de rastreamento).
+- **Coleta**: `assets/site.js` envia para `stats/hit.php` cada página aberta (caminho, título, origem, tela, idioma) e, ao sair, o tempo que ela ficou visível. Robôs são descartados. As páginas seguintes de uma visita herdam a origem da primeira.
+- **Indicadores**: visitantes (únicos por dia), visitas (até 30 min entre páginas), páginas vistas, páginas por visita, rejeição, duração média da visita e tempo médio por página, com variação contra o período anterior.
+- **Gráficos e tabelas**: série por hora/dia/semana/mês/ano, mapa de calor dia×hora, mapa de cidades, páginas mais vistas (com tempo médio), canais (busca, redes sociais, direto, IA, outros sites), páginas de entrada e de saída, sites de origem, cidades/estados/países, aparelhos, navegadores, sistemas, tela, idioma e os acessos mais recentes. Clicar numa linha filtra o painel inteiro.
 - **Localização**: base gratuita DB-IP City Lite (CC BY 4.0), baixada e atualizada sozinha (quando falta ou tem mais de 35 dias).
 - Dados ficam em `../mtbb-stats/`, ao lado de `public_html` (ou em `stats/dados/`, bloqueada por .htaccess). O IP é guardado sem o último número e nunca é exibido.
 - Para não contar os próprios acessos: em "Sobre estes dados", "Não contar os acessos deste navegador".

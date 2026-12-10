@@ -29,7 +29,7 @@ function db(): PDO {
     $pdo->exec('CREATE TABLE IF NOT EXISTS hits(
         id INTEGER PRIMARY KEY,
         t TEXT NOT NULL,            -- hora local de Brasília, AAAA-MM-DD HH:MM:SS
-        src TEXT NOT NULL,          -- js (script nas páginas) | log (CSV do hPanel)
+        src TEXT NOT NULL,          -- js = script nas páginas
         page INTEGER NOT NULL DEFAULT 1, -- 1 = página; 0 = arquivo (css, imagem...)
         path TEXT, ref_host TEXT, ref TEXT,
         country TEXT, region TEXT, city TEXT, lat REAL, lon REAL,
@@ -40,6 +40,11 @@ function db(): PDO {
     $pdo->exec('CREATE INDEX IF NOT EXISTS hits_vid ON hits(vid, t)');
     $pdo->exec('CREATE UNIQUE INDEX IF NOT EXISTS hits_lh ON hits(lh) WHERE lh IS NOT NULL');
     $pdo->exec('CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY, v TEXT)');
+    // colunas acrescentadas depois da primeira versão
+    $cols = array_column($pdo->query('PRAGMA table_info(hits)')->fetchAll(), 'name');
+    foreach (['title' => 'TEXT', 'pvid' => 'TEXT', 'dur' => 'INTEGER'] as $c => $type)
+        if (!in_array($c, $cols, true)) $pdo->exec("ALTER TABLE hits ADD COLUMN $c $type");
+    $pdo->exec('CREATE INDEX IF NOT EXISTS hits_pvid ON hits(pvid) WHERE pvid IS NOT NULL');
     return $pdo;
 }
 
@@ -72,11 +77,20 @@ function visitor_id(string $ip, string $ua, string $day): string {
 }
 
 // Nova visita = primeiro acesso do visitante ou depois de 30 min parado.
-function is_entry(string $vid, string $t, string $src): int {
-    $s = db()->prepare('SELECT 1 FROM hits WHERE vid=? AND src=? AND page=1 AND t>=? AND t<=? LIMIT 1');
-    $s->execute([$vid, $src, date('Y-m-d H:i:s', strtotime($t) - 1800), $t]);
-    return $s->fetchColumn() ? 0 : 1;
+// Devolve null para visita nova, ou a origem (ref_host, ref) da visita em andamento.
+function current_visit(string $vid, string $t): ?array {
+    $s = db()->prepare("SELECT ref_host, ref FROM hits WHERE vid=? AND src='js' AND t>=? AND t<=? ORDER BY t DESC, id DESC LIMIT 1");
+    $s->execute([$vid, date('Y-m-d H:i:s', strtotime($t) - 1800), $t]);
+    $r = $s->fetch();
+    return $r === false ? null : $r;
 }
+
+// Canal da visita, a partir do site de origem.
+const CANAL_SQL = "CASE WHEN ref_host IS NULL OR ref_host='' THEN 'Direto (digitou ou favorito)'
+ WHEN ref_host IN ('Google','Bing','DuckDuckGo','Yahoo') OR ref_host LIKE '%yandex%' OR ref_host LIKE '%ecosia%' OR ref_host LIKE '%brave%' THEN 'Busca'
+ WHEN ref_host IN ('Facebook','Instagram','X/Twitter','WhatsApp') OR ref_host LIKE '%youtube%' OR ref_host LIKE '%linkedin%' OR ref_host LIKE '%strava%' OR ref_host LIKE '%reddit%' OR ref_host LIKE '%pinterest%' OR ref_host LIKE '%tiktok%' OR ref_host LIKE '%threads%' THEN 'Redes sociais'
+ WHEN ref_host='ChatGPT' OR ref_host LIKE '%perplexity%' OR ref_host LIKE '%gemini%' OR ref_host LIKE '%claude.ai%' OR ref_host LIKE '%copilot%' THEN 'Assistentes de IA'
+ ELSE 'Outros sites' END";
 
 const BOT_RE = '/bot|crawl|spider|slurp|archiver|fetch|scan|curl|wget|python|java\/|go-http|okhttp|axios|node-fetch|headless|phantom|lighthouse|pingdom|uptime|monitor|facebookexternalhit|whatsapp|telegram|preview|semrush|ahrefs|mj12|dotbot|petal|bytespider|gptbot|claude|perplexity|ccbot|dataforseo|httpclient|libwww|^$/i';
 
@@ -128,7 +142,11 @@ function geo(string $ip): array {
     if (!$r) return $empty;
     try { $g = $r->get($ip); } catch (Throwable $e) { return $empty; }
     if (!is_array($g)) return $empty;
-    $nm = function ($x) { return $x['names']['pt-BR'] ?? $x['names']['en'] ?? null; };
+    // a base gratuita traz nomes em inglês; estados brasileiros com nome diferente em português
+    static $pt = ['Federal District' => 'Distrito Federal', 'Sao Paulo' => 'São Paulo', 'Parana' => 'Paraná', 'Para' => 'Pará',
+        'Goias' => 'Goiás', 'Maranhao' => 'Maranhão', 'Piaui' => 'Piauí', 'Ceara' => 'Ceará', 'Amapa' => 'Amapá', 'Rondonia' => 'Rondônia',
+        'Espirito Santo' => 'Espírito Santo', 'Paraiba' => 'Paraíba', 'Brasilia' => 'Brasília'];
+    $nm = function ($x) use ($pt) { $n = $x['names']['pt-BR'] ?? $x['names']['en'] ?? null; return $n === null ? null : ($pt[$n] ?? $n); };
     return [
         'country' => $g['country']['iso_code'] ?? null,
         'region'  => isset($g['subdivisions'][0]) ? $nm($g['subdivisions'][0]) : null,
@@ -158,9 +176,8 @@ function geo_update(): string {
 
 function insert_hit(array $h): bool {
     static $st = null;
-    $st = $st ?? db()->prepare('INSERT OR IGNORE INTO hits(t,src,page,path,ref_host,ref,country,region,city,lat,lon,browser,os,device,bot,lang,screen,status,vid,entry,ip,lh)
-        VALUES(:t,:src,:page,:path,:ref_host,:ref,:country,:region,:city,:lat,:lon,:browser,:os,:device,:bot,:lang,:screen,:status,:vid,:entry,:ip,:lh)');
-    $cols = ['t','src','page','path','ref_host','ref','country','region','city','lat','lon','browser','os','device','bot','lang','screen','status','vid','entry','ip','lh'];
+    $cols = ['t','src','page','path','title','ref_host','ref','country','region','city','lat','lon','browser','os','device','bot','lang','screen','vid','entry','ip','pvid'];
+    $st = $st ?? db()->prepare('INSERT OR IGNORE INTO hits(' . implode(',', $cols) . ') VALUES(:' . implode(',:', $cols) . ')');
     $p = [];
     foreach ($cols as $c) $p[':' . $c] = $h[$c] ?? null;
     $st->execute($p);
