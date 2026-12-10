@@ -1,0 +1,87 @@
+{
+ "titulo": "Acervo do grupo",
+ "descricao": "Fotos de pedais, trilhas, provas e encontros do Mountain Bike Brasília ao longo dos anos.",
+ "capa": "10.jpg",
+ "fotos": [
+  {
+   "arquivo": "01.jpg",
+   "legenda": "Fim de pedal no estacionamento, com as bikes no rack da caminhonete"
+  },
+  {
+   "arquivo": "02.jpg",
+   "legenda": "Parada no alto do morro, com o cerrado a perder de vista"
+  },
+  {
+   "arquivo": "03.jpg",
+   "legenda": "Resenha à sombra depois da trilha"
+  },
+  {
+   "arquivo": "04.jpg",
+   "legenda": "Pausa em frente à Caixa Postal Comunitária de Nova Bethânia"
+  },
+  {
+   "arquivo": "05.jpg",
+   "legenda": "Brinde no boteco de beira de estrada"
+  },
+  {
+   "arquivo": "06.jpg",
+   "legenda": "Concentração antes do pedal, 19/10/2002"
+  },
+  {
+   "arquivo": "07.jpg",
+   "legenda": "Pedal noturno na chuva, maio de 2004"
+  },
+  {
+   "arquivo": "08.jpg",
+   "legenda": "A turma de amarelo na largada de um evento"
+  },
+  {
+   "arquivo": "09.jpg",
+   "legenda": "Pedal no asfalto com a camisa do grupo"
+  },
+  {
+   "arquivo": "10.jpg",
+   "legenda": "Na prova de 1º de maio de 2004"
+  },
+  {
+   "arquivo": "11.jpg",
+   "legenda": "Nova Bethânia: a turma reunida na varanda"
+  },
+  {
+   "arquivo": "12.jpg",
+   "legenda": "Estrada de terra vermelha no meio do cerrado"
+  },
+  {
+   "arquivo": "13.jpg",
+   "legenda": "Pedal noturno: preparação no estacionamento"
+  },
+  {
+   "arquivo": "14.jpg",
+   "legenda": "Pedal noturno com coletes refletivos"
+  },
+  {
+   "arquivo": "15.jpg",
+   "legenda": "Pedal noturno com coletes refletivos"
+  },
+  {
+   "arquivo": "16.jpg",
+   "legenda": "Confraternização depois do pedal noturno"
+  },
+  {
+   "arquivo": "17.jpg",
+   "legenda": "Parada na beira da estrada com a turma"
+  },
+  {
+   "arquivo": "18.jpg",
+   "legenda": "O logo do Mountain Bike Brasília"
+  },
+  {
+   "arquivo": "19.jpg",
+   "legenda": "As camisas do grupo: edição comemorativa MtBB 2001–2013 e a camisa Mountain Bike Brasília"
+  },
+  {
+   "arquivo": "20.jpg",
+   "legenda": "Pedal ao nascer do sol"
+  }
+ ]
+}

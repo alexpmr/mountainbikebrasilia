@@ -24,7 +24,7 @@ function manutencao(): void {
 register_shutdown_function(function () {
     if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
     elseif (function_exists('litespeed_finish_request')) litespeed_finish_request();
-    try { manutencao(); } catch (Throwable $e) { error_log('mtbb stats: ' . $e->getMessage()); }
+    try { manutencao(); } catch (Throwable $e) { error_log('stats: ' . $e->getMessage()); }
 });
 
 // ---------------- Filtros ----------------
@@ -148,26 +148,26 @@ $rej = $kpi['vis'] ? $kpi['rej'] / $kpi['vis'] : null; $prej = $prev['vis'] ? $p
 ?>
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>Estatísticas de acesso — Mountain Bike Brasília</title>
-<link rel="icon" href="/assets/favicon.ico?v=2">
+<meta name="robots" content="noindex,nofollow"><title>Estatísticas de acesso — <?= h(cfg('nome')) ?></title>
+<?php if (cfg('icone') !== ''): ?><link rel="icon" href="<?= h(cfg('icone')) ?>"><?php endif; ?>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 .viz-root{--surface-1:#fff;--text-primary:#191919;--text-secondary:#666;--grid:#e6e6e6;--series-1:#257de0;--series-2:#f47230;--bar-bg:#cce3fd;
- --y:#ffcc00;--k:#111;color-scheme:light}
+ --y:<?= h(cfg('cor')) ?>;--yd:<?= h(cfg('cor_borda')) ?>;--link:<?= h(cfg('cor_link')) ?>;--k:#111;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:#f6f5f1;color:var(--text-primary);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-a{color:#7a5c00}
+a{color:var(--link)}
 header.top{background:#000;border-bottom:4px solid var(--y);color:#fff;padding:12px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 header.top h1{margin:0;font-size:19px}header.top h1 a{color:var(--y);text-decoration:none}header.top .r{font-size:13px;color:#bbb}header.top .r a{color:#fff}
 main{max-width:1240px;margin:0 auto;padding:18px 20px 60px}
 .filters{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:#fff;border:1px solid #e4e4e4;border-radius:10px;padding:12px 14px;position:sticky;top:0;z-index:600}
 .pills{display:flex;flex-wrap:wrap;gap:4px}.pills a{padding:5px 10px;border-radius:16px;border:1px solid #ddd;color:#222;text-decoration:none;font-size:13px;background:#fafafa}
-.pills a.on{background:var(--y);border-color:#e6b800;font-weight:700}
+.pills a.on{background:var(--y);border-color:var(--yd);font-weight:700}
 .filters label{font-size:13px;color:var(--text-secondary);display:flex;gap:5px;align-items:center}
 .filters input,.filters select,.filters button{font:inherit;font-size:13px;padding:5px 8px;border:1px solid #ccc;border-radius:6px;background:#fff}
 .filters button{background:#111;color:#fff;border-color:#111;cursor:pointer}
 .chips{margin:10px 0 0;display:flex;gap:6px;flex-wrap:wrap}.chip{background:#111;color:#fff;border-radius:14px;padding:3px 10px;font-size:13px;text-decoration:none}.chip:hover{background:#444;color:#fff}
-.msg{background:#fff7d1;border:1px solid #e6b800;padding:10px 14px;border-radius:8px;margin:12px 0}
+.msg{background:#fff7d1;border:1px solid var(--yd);padding:10px 14px;border-radius:8px;margin:12px 0}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:16px 0}
 .kpi{background:#fff;border:1px solid #e4e4e4;border-radius:10px;padding:12px 14px}.kpi b{display:block;font-size:26px;white-space:nowrap;line-height:1.2;font-variant-numeric:tabular-nums}
 .kpi span.l{color:var(--text-secondary);font-size:13px}.d{font-size:12px;margin-left:6px}.d.up{color:#00754a}.d.dn{color:#b42318}
@@ -185,9 +185,9 @@ table.bk td:first-child{text-align:left;position:relative;max-width:0;width:70%;
 table.bk td:first-child .bar{position:absolute;left:0;top:3px;bottom:3px;background:var(--bar-bg);border-radius:0 4px 4px 0;z-index:0}
 table.bk td:first-child a,table.bk td:first-child span.t{position:relative;z-index:1;color:var(--text-primary);text-decoration:none}
 table.bk td:first-child a:hover{text-decoration:underline}
-.more{background:none;border:0;color:#7a5c00;cursor:pointer;font:inherit;font-size:13px;padding:6px 0}
+.more{background:none;border:0;color:var(--link);cursor:pointer;font:inherit;font-size:13px;padding:6px 0}
 #map{height:380px;border-radius:8px}
-details.tbl summary,details.adm summary{cursor:pointer;color:#7a5c00;font-size:13px;margin-top:6px}
+details.tbl summary,details.adm summary{cursor:pointer;color:var(--link);font-size:13px;margin-top:6px}
 details.tbl table{font-size:12.5px;border-collapse:collapse;margin-top:6px}details.tbl td,details.tbl th{padding:2px 10px;border-bottom:1px solid #eee;text-align:right}
 .adm form{margin:10px 0}.adm .note{font-size:13px;color:var(--text-secondary)}
 .empty{color:var(--text-secondary);font-size:13px;padding:8px 0}
@@ -199,7 +199,7 @@ table.rc td{padding:4px 8px;border-bottom:1px solid #f2f2f2;white-space:nowrap;m
 footer{color:var(--text-secondary);font-size:12px;text-align:center;margin-top:24px}
 </style></head>
 <body class="viz-root">
-<header class="top"><h1><a href="/">Mountain Bike Brasília</a> · Estatísticas de acesso</h1>
+<header class="top"><h1><a href="/"><?= h(cfg('nome')) ?></a> · Estatísticas de acesso</h1>
 <div class="r">Agora: <b style="color:#fff"><?= $agora ?></b> visitante<?= $agora === 1 ? '' : 's' ?> (últimos 30 min)</div></header>
 <main>
 <?php if (!$geoOk): ?><div class="msg">A base de localização por IP está sendo baixada; países, estados e cidades aparecem nos próximos acessos.</div><?php endif; ?>
@@ -253,7 +253,7 @@ footer{color:var(--text-secondary);font-size:12px;text-align:center;margin-top:2
 <footer><a href="https://db-ip.com">IP Geolocation by DB-IP</a> (CC BY 4.0) · Mapa © OpenStreetMap</footer>
 </main>
 <div class="tip" id="tip"></div>
-<script>window.STATS=<?= json_encode($data, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;window.FKEYS=<?= json_encode($fkeys, JSON_UNESCAPED_UNICODE) ?>;window.QS=<?= json_encode($qs()) ?>;</script>
+<script>window.STATS=<?= json_encode($data, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;window.FKEYS=<?= json_encode($fkeys, JSON_UNESCAPED_UNICODE) ?>;window.QS=<?= json_encode($qs()) ?>;window.NOSTATS=<?= json_encode(cfg('chave_local') ?: 'stats_nostats') ?>;</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="stats.js?v=2"></script>
+<script src="stats.js?v=3"></script>
 </body></html>

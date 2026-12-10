@@ -4,6 +4,6 @@ Options -Indexes
   Header set X-Robots-Tag "noindex, nofollow"
 </IfModule>
 # dados e bibliotecas nunca são servidos diretamente
-<FilesMatch "^(lib|mmdb)\.php$|\.(sqlite|sqlite-wal|sqlite-shm|mmdb|txt|tmp)$">
+<FilesMatch "^(lib|mmdb|config)\.php$|\.(sqlite|sqlite-wal|sqlite-shm|mmdb|txt|tmp)$">
   Require all denied
 </FilesMatch>

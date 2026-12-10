@@ -17,6 +17,7 @@ Mesma identidade visual (amarelo, logo, menu preto), mesmas URLs (`/AAAA/MM/DD/s
 O arquivo antigo (2012–2013) não muda. Conteúdo novo fica em `conteudo/` e é aplicado por `python3 tools/novas.py` (só Python padrão, pode rodar várias vezes):
 - **Notícia**: `conteudo/noticias/AAAA-MM-DD-slug.md` → página em `/noticias/slug/` (slug não pode repetir um post antigo), bloco "Notícias do ciclismo" no topo da Home, bloco "Mais recentes" em `/noticias/`, lista completa em `/noticias/atuais/`, busca e sitemap.
 - **Imagem**: foto da própria matéria em `imagens/noticias/<mesmo nome>.jpg` (ou SVG se não houver foto); o crédito vira link para a matéria (servida em `/imagens/noticias/`).
+- **Álbum de fotos**: `conteudo/fotos/slug.json` + imagens em `imagens/fotos/slug/` (`NN.jpg`, até 1600 px, e `thumbs/NN.jpg`, 480×360) → página em `/fotos/slug/` e cartão em "Novos álbuns" no topo de `/midia/#fotos`. JSON: `{"titulo": ..., "descricao": ..., "capa": "10.jpg", "fotos": [{"arquivo": "01.jpg", "legenda": ...}]}`. Diferente das galerias antigas (em `public_html/gallery`, fora do repositório), estas fotos ficam versionadas.
 - **Calendário**: `conteudo/calendario.json` → `/calendario/` (eventos ficam só no Calendário, não na Home). Eventos com data (ou `fim`) já passada somem sozinhos.
 
 Formato da notícia:
@@ -51,3 +52,4 @@ Painel **público** (sem senha, só leitura) em `/stats/` (PHP + SQLite, sem coo
 - **Localização**: base gratuita DB-IP City Lite (CC BY 4.0), baixada e atualizada sozinha (quando falta ou tem mais de 35 dias).
 - Dados ficam em `../mtbb-stats/`, ao lado de `public_html` (ou em `stats/dados/`, bloqueada por .htaccess). O IP é guardado sem o último número e nunca é exibido.
 - Para não contar os próprios acessos: em "Sobre estes dados", "Não contar os acessos deste navegador".
+- **Outros sites**: o pacote é reutilizável; o que muda por site fica em `stats/config.php`. Passo a passo e prompt para o Claude em [stats/INSTALAR.md](stats/INSTALAR.md). Em outros sites, a coleta é `stats/beacon.js` (aqui ela está dentro de `assets/site.js`).

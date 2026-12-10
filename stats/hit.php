@@ -25,8 +25,11 @@ try {
     $ip = client_ip();
     $t = date('Y-m-d H:i:s');
     $vid = visitor_id($ip, $ua, substr($t, 0, 10));
-    $title = trim(preg_replace('/\s*[«|–—-]\s*Mountain Bike Brasília\s*$/u', '', mb_substr((string)($_POST['t'] ?? ''), 0, 200)));
-    if ($title === 'Mountain Bike Brasília') $title = 'Página inicial';
+    // tira o nome do site do começo ou do fim do título ("Página « Site", "Site | Página")
+    $nome = preg_quote(cfg('nome'), '/');
+    $title = trim(mb_substr((string)($_POST['t'] ?? ''), 0, 200));
+    if ($nome !== '') $title = trim(preg_replace(['/\s*[«»|–—:·-]\s*' . $nome . '\s*$/u', '/^' . $nome . '\s*[«»|–—:·-]\s*/u'], '', $title));
+    if ($nome !== '' && preg_match('/^' . $nome . '$/u', $title)) $title = 'Página inicial';
     $ref = substr((string)($_POST['r'] ?? ''), 0, 400);
     $rh = $ref !== '' ? ref_host($ref) : '';
     // páginas seguintes da mesma visita herdam a origem da primeira
@@ -41,5 +44,5 @@ try {
         'vid' => $vid, 'entry' => $visita === null ? 1 : 0, 'ip' => anon_ip($ip), 'pvid' => $pvid,
     ] + geo($ip));
 } catch (Throwable $e) {
-    error_log('mtbb stats: ' . $e->getMessage());
+    error_log('stats: ' . $e->getMessage());
 }
