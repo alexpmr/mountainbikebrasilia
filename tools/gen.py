@@ -382,8 +382,10 @@ def main():
             write('/tracklogs/', layout('Trilhas e tracklogs', trilhas.pagina(track_items()), '/tracklogs/', 'Mapa interativo das trilhas e cicloviagens de Brasília, Goiás e outras regiões, com tracklogs GPX.', '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">', '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><script src="/assets/gpx.js?v=3" defer></script><script src="/assets/trilhas.js?v=3" defer></script>', section='trilhas', side=False))
             continue
         elif p['post_name'] == 'contato':
-            body_html = ('<p>Fale com o Mountain Bike Brasília pelo e-mail <a id="em" href="#">(ative o JavaScript para ver o endereço)</a>.</p>'
-                         '<script>(function(){var u="alexpmr",h="gmail.com",a=document.getElementById("em");a.href="mailto:"+u+"@"+h;a.textContent=u+"@"+h})()</script>')
+            body_html = ('<p>Fale com o Mountain Bike Brasília pelo e-mail <a class="em" href="#">(ative o JavaScript para ver o endereço)</a>.</p>'
+                         '<figure class="contato-foto" style="max-width:360px;margin:18px 0"><img style="width:100%;height:auto;display:block;border-radius:8px" src="/imagens/alex-rodrigues.jpg" alt="Alex Rodrigues de bike, com a camisa do Mountain Bike Brasília, à beira do Lago Paranoá" width="720" height="1280">'
+                         '<figcaption style="font-size:14px;color:#333">Alex Rodrigues - <a class="em" href="#">(ative o JavaScript para ver o endereço)</a></figcaption></figure>'
+                         '<script>(function(){var u="alexpmr",h="gmail.com";document.querySelectorAll("a.em").forEach(function(a){a.href="mailto:"+u+"@"+h;a.textContent=u+"@"+h})})()</script>')
         elif p['post_name'] == 'videos':
             body_html = '<p>Os vídeos do Mountain Bike Brasília estão no nosso canal do YouTube.</p>'
         else:
