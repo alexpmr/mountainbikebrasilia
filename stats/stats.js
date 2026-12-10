@@ -111,33 +111,44 @@
   }
 
   // ---------- Tabelas por dimensão ----------
+  // [chave dos dados, título, campo de filtro, rótulo da coluna de números, subtítulo]
   var TABS = [
-    ['path', 'Páginas mais vistas', 'path'], ['entrada', 'Páginas de entrada', 'path'], ['ref_host', 'Origem (de onde vieram)', 'ref_host'],
-    ['country', 'Países', 'country'], ['region', 'Estados / regiões', 'region'], ['city', 'Cidades', 'city'],
-    ['device', 'Aparelhos', 'device'], ['browser', 'Navegadores', 'browser'], ['os', 'Sistemas', 'os'],
-    ['screen', 'Largura da tela', null], ['lang', 'Idioma do navegador', 'lang'],
-    ['status', 'Respostas do servidor (status)', 'status'], ['naoencontrado', 'Páginas não encontradas (404)', 'path'], ['robos', 'Robôs e rastreadores', null]
+    ['path', 'Páginas mais vistas', 'path', 'Vistas', 'Tempo médio = quanto tempo a página ficou visível na tela.'],
+    ['canal', 'Canais', 'canal', 'Visitas', 'Como as visitas chegaram ao site.'],
+    ['entrada', 'Páginas de entrada', 'path', 'Visitas', 'A primeira página de cada visita.'],
+    ['saida', 'Páginas de saída', 'path', 'Visitas', 'A última página antes de sair.'],
+    ['ref_host', 'Sites de origem', 'ref_host', 'Visitas', 'Sites e aplicativos que trouxeram visitas.'],
+    ['city', 'Cidades', 'city', 'Vistas'], ['region', 'Estados / regiões', 'region', 'Vistas'], ['country', 'Países', 'country', 'Vistas'],
+    ['device', 'Aparelhos', 'device', 'Vistas'], ['browser', 'Navegadores', 'browser', 'Vistas'], ['os', 'Sistemas', 'os', 'Vistas'],
+    ['screen', 'Largura da tela', null, 'Vistas'], ['lang', 'Idioma do navegador', 'lang', 'Vistas']
   ];
+  function tempo(s) { if (s === null || s === undefined || s === '') return '–'; s = Math.round(+s); return s < 60 ? s + 's' : Math.floor(s / 60) + 'm ' + String(s % 60).padStart(2, '0') + 's'; }
   function show(k, v) {
     if (k === 'country' && v !== '(vazio)') return flag(v) + regionName(v);
-    if (k === 'ref_host' && v === '(vazio)') return 'Acesso direto / sem origem';
+    if (v === '(vazio)') return 'Não identificado';
     return v;
+  }
+  function filtro(campo, valor) { var u = new URL(window.QS, location.href); u.searchParams.set('f[' + campo + ']', valor); return u.search; }
+  function pagina(r) {
+    var t = r.title && r.title !== r.k ? '<span class="pt">' + esc(r.title) + '<small>' + esc(r.k) + '</small></span>' : esc(r.k);
+    return t;
   }
   function tabs() {
     var wrap = document.getElementById('tabs');
     TABS.forEach(function (T) {
-      var rows = S.tabs[T[0]]; if (!rows || (S.src === 'log' && (T[0] === 'screen' || T[0] === 'lang'))) return;
+      var rows = S.tabs[T[0]]; if (!rows) return;
       var sec = document.createElement('section'); sec.className = 'card';
+      var isPage = T[2] === 'path', hasDur = T[0] === 'path';
       var max = rows.reduce(function (a, r) { return Math.max(a, +r.pv); }, 0) || 1, total = rows.reduce(function (a, r) { return a + +r.pv; }, 0) || 1;
-      var h = '<h2>' + esc(T[1]) + '</h2>';
+      var h = '<h2>' + esc(T[1]) + '</h2>' + (T[4] ? '<p class="sub">' + esc(T[4]) + '</p>' : '');
       if (!rows.length) { sec.innerHTML = h + '<p class="empty">Sem dados no período.</p>'; wrap.appendChild(sec); return; }
-      h += '<table class="bk"><thead><tr><th></th><th>' + (T[0] === 'entrada' ? 'Visitas' : 'Páginas') + '</th><th>%</th><th>Visitantes</th></tr></thead><tbody>';
+      h += '<table class="bk"><thead><tr><th></th><th>' + T[3] + '</th><th>%</th><th>Visitantes</th>' + (hasDur ? '<th>Tempo médio</th>' : '') + '</tr></thead><tbody>';
       rows.forEach(function (r, i) {
-        var txt = esc(show(T[2] || T[0], r.k)), cell;
-        if (T[2]) { var u = new URL(window.QS, location.href); u.searchParams.set('f[' + T[2] + ']', r.k); cell = '<a href="' + esc(u.search) + '" title="Filtrar por ' + esc(r.k) + '">' + txt + '</a>'; }
+        var txt = isPage ? pagina(r) : esc(show(T[2] || T[0], r.k)), cell;
+        if (T[2]) cell = '<a href="' + esc(filtro(T[2], r.k)) + '" title="Filtrar o relatório por ' + esc(r.title || r.k) + '">' + txt + '</a>';
         else cell = '<span class="t">' + txt + '</span>';
-        if (T[2] === 'path' && r.k.charAt(0) === '/') cell += ' <a href="' + esc(r.k) + '" target="_blank" rel="noopener" title="Abrir página" style="font-size:11px">↗</a>';
-        h += '<tr' + (i >= 10 ? ' hidden' : '') + '><td title="' + esc(r.k) + '"><span class="bar" style="width:' + (r.pv / max * 100).toFixed(1) + '%"></span>' + cell + '</td><td>' + nf.format(r.pv) + '</td><td>' + (r.pv / total * 100).toFixed(1).replace('.', ',') + '</td><td>' + nf.format(r.v) + '</td></tr>';
+        if (isPage && r.k.charAt(0) === '/') cell += ' <a href="' + esc(r.k) + '" target="_blank" rel="noopener" title="Abrir a página" style="font-size:11px">↗</a>';
+        h += '<tr' + (i >= 10 ? ' hidden' : '') + '><td title="' + esc(r.title ? r.title + ' — ' + r.k : r.k) + '"><span class="bar" style="width:' + (r.pv / max * 100).toFixed(1) + '%"></span>' + cell + '</td><td>' + nf.format(r.pv) + '</td><td>' + (r.pv / total * 100).toFixed(1).replace('.', ',') + '</td><td>' + nf.format(r.v) + '</td>' + (hasDur ? '<td>' + tempo(r.dur) + '</td>' : '') + '</tr>';
       });
       h += '</tbody></table>';
       if (rows.length > 10) h += '<button class="more" type="button">Mostrar todos (' + rows.length + ')</button>';
@@ -148,11 +159,26 @@
     });
   }
 
+  // ---------- Acessos recentes ----------
+  function recentes() {
+    var box = document.getElementById('recentes'), R = S.recentes;
+    if (!R.length) { box.innerHTML = '<p class="empty">Sem acessos no período.</p>'; return; }
+    var h = '<table class="rc"><thead><tr><th>Quando</th><th>Página</th><th>Local</th><th>Aparelho</th><th>Origem</th><th>Tempo</th></tr></thead><tbody>';
+    R.forEach(function (r, i) {
+      var p = r.t.split(/[- :]/), quando = (S.multiDia ? p[2] + '/' + p[1] + ' ' : '') + p[3] + ':' + p[4];
+      var local = [r.city, r.region && r.region !== r.city ? r.region : null].filter(Boolean).join(', ') + (r.country && r.country !== 'BR' ? ' ' + flag(r.country).trim() : '');
+      h += '<tr' + (i >= 20 ? ' hidden' : '') + (+r.entry ? ' class="nova" title="Início de uma visita"' : '') + '><td>' + quando + '</td><td title="' + esc(r.path) + '"><a href="' + esc(r.path) + '" target="_blank" rel="noopener">' + esc(r.title || r.path) + '</a></td><td>' + esc(local || '–') + '</td><td>' + esc(r.device + ' · ' + r.browser) + '</td><td>' + esc(r.ref_host || 'Direto') + '</td><td>' + tempo(r.dur) + '</td></tr>';
+    });
+    box.innerHTML = h + '</tbody></table>' + (R.length > 20 ? '<button class="more" type="button">Mostrar mais (' + R.length + ')</button>' : '');
+    var b = box.querySelector('.more');
+    if (b) b.addEventListener('click', function () { box.querySelectorAll('tr[hidden]').forEach(function (t) { t.hidden = false; }); b.remove(); });
+  }
+
   // ---------- Não contar os próprios acessos (localStorage do domínio) ----------
   var eu = document.getElementById('eu');
   function euTxt() { var on = localStorage.getItem('mtbb_nostats') === '1'; eu.textContent = on ? '✓ Este navegador não é contado. Clique para voltar a contar.' : 'Não contar os acessos deste navegador'; }
   if (eu) { euTxt(); eu.addEventListener('click', function () { if (localStorage.getItem('mtbb_nostats') === '1') localStorage.removeItem('mtbb_nostats'); else localStorage.setItem('mtbb_nostats', '1'); euTxt(); }); }
 
-  serie(); heat(); tabs(); mapa();
+  serie(); heat(); tabs(); recentes(); mapa();
   var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(serie, 150); });
 })();

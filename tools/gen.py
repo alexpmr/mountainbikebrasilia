@@ -265,7 +265,7 @@ def layout(title, body, path, desc='', extra_head='', extra_body='', og_img=None
 <div><a href="/noticias/">Notícias</a> · <a href="/tracklogs/">Trilhas</a> · <a href="/calendario/">Calendário</a> · <a href="/midia/">Mídia</a> · <a href="/contato/">Contato</a></div></div>
 <p>Por Alex Rodrigues, 2026</p></footer></div>
 <button class="totop" aria-label="Voltar ao topo" hidden>↑</button>
-<script src="/assets/lightbox.js?v=20261209b" defer></script><script src="/assets/site.js?v=20261210s" defer></script>{extra_body}</body></html>'''
+<script src="/assets/lightbox.js?v=20261209b" defer></script><script src="/assets/site.js?v=20261210t" defer></script>{extra_body}</body></html>'''
 
 MISSING_IMG = ('logo-doe-bicicleta-rodas-da-paz-grande.jpg', 'Campanha-DoeBicicleta-Rodas-da-Paz-Sudoeste-Doadores-350x2251.jpg')
 def fixmedia(t):
