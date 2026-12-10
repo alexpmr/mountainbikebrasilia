@@ -2771,6 +2771,20 @@
    "df": true,
    "grupo": "pedala-mangueiral",
    "incluido": "2026-12-09"
+  },
+  {
+   "data": "2026-12-09",
+   "fim": "2026-12-31",
+   "quando": "Até 31 de dezembro de 2026",
+   "nome": "Desafio Brasília 2026 (AGON)",
+   "tipo": "Desafio virtual",
+   "local": "Online, pelo app AGON; retirada da medalha em Brasília – DF",
+   "detalhe": "Acumule 100 km de pedal até 31 de dezembro e ganhe uma medalha exclusiva e 250 XP no AGON. Inscrição e medalha gratuitas, limitado a 150 vagas; a retirada da medalha é gratuita em Brasília. Baixe o app (Android e iPhone), conecte seu aplicativo ou dispositivo, entre no desafio e complete os 100 km.",
+   "link": "https://agon.app.br/go?utm_source=parceiro-e1&utm_medium=social&utm_campaign=parceiro-e1",
+   "fonte": "AGON (divulgação)",
+   "df": true,
+   "grupo": "agon",
+   "incluido": "2026-12-09"
   }
  ],
  "brasilia": [],
