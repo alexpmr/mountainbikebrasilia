@@ -123,7 +123,7 @@ def layout(title, body, path, ns, desc='', og_img=None, section='', og_type='web
 <div class="cols"><main id="conteudo">{body}</main>{sidebar(ns)}</div>
 <footer><div class="fcols"><div><strong>Mountain Bike Brasília</strong><br>Pedais, trilhas e cicloviagens desde 2001.</div>
 <div><a href="/noticias/">Notícias</a> · <a href="/tracklogs/">Trilhas</a> · <a href="/calendario/">Calendário</a> · <a href="/midia/">Mídia</a> · <a href="/contato/">Contato</a></div></div>
-<p>Copyright © Mountain Bike Brasília 2001–{datetime.date.today().year}</p></footer></div>
+<p>Por Alex Rodrigues, 2026</p></footer></div>
 <button class="totop" aria-label="Voltar ao topo" hidden>↑</button>
 <script src="/assets/lightbox.js?v=20261209b" defer></script><script src="/assets/site.js?v=20261209b" defer></script></body></html>'''
 

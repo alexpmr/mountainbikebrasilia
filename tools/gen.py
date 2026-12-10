@@ -263,7 +263,7 @@ def layout(title, body, path, desc='', extra_head='', extra_body='', og_img=None
 {main}
 <footer><div class="fcols"><div><strong>Mountain Bike Brasília</strong><br>Pedais, trilhas e cicloviagens desde 2001.</div>
 <div><a href="/noticias/">Notícias</a> · <a href="/tracklogs/">Trilhas</a> · <a href="/calendario/">Calendário</a> · <a href="/midia/">Mídia</a> · <a href="/contato/">Contato</a></div></div>
-<p>Copyright © Mountain Bike Brasília 2001–{datetime.date.today().year}</p></footer></div>
+<p>Por Alex Rodrigues, 2026</p></footer></div>
 <button class="totop" aria-label="Voltar ao topo" hidden>↑</button>
 <script src="/assets/lightbox.js?v=20261209b" defer></script><script src="/assets/site.js?v=20261209b" defer></script>{extra_body}</body></html>'''
 
