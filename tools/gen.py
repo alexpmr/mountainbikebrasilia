@@ -222,6 +222,7 @@ def render(content):
 def rel_all(c): return re.sub(r'https?://(www\.)?mountainbikebrasilia\.com\.br', '', c)
 
 # ---- layout
+QUEM_FIG = '<figure class="wp-caption alignnone"><a href="/imagens/quem-somos-2004.jpg"><img loading="lazy" alt="Integrantes do Mountain Bike Brasília, de camisa amarela, com as bicicletas numeradas numa estrada de terra no cerrado" src="/imagens/quem-somos-2004.jpg" width="1200" height="900" style="width:100%;height:auto"></a><figcaption>A turma do Mountain Bike Brasília numa prova em 1º de maio de 2004.</figcaption></figure>'
 MENU = [('Home', '/', 'home'), ('Quem somos', '/quem-somos/', 'quem'), ('Notícias', '/noticias/', 'noticias'),
         ('Trilhas', '/tracklogs/', 'trilhas'), ('Calendário', '/calendario/', 'calendario'), ('Mídia', '/midia/', 'midia'), ('Contato', '/contato/', 'contato')]
 def section_of(path):
@@ -382,12 +383,16 @@ def main():
             write('/tracklogs/', layout('Trilhas e tracklogs', trilhas.pagina(track_items()), '/tracklogs/', 'Mapa interativo das trilhas e cicloviagens de Brasília, Goiás e outras regiões, com tracklogs GPX.', '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">', '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><script src="/assets/gpx.js?v=3" defer></script><script src="/assets/trilhas.js?v=3" defer></script>', section='trilhas', side=False))
             continue
         elif p['post_name'] == 'contato':
-            body_html = ('<p>Fale com o Mountain Bike Brasília pelo e-mail <a id="em" href="#">(ative o JavaScript para ver o endereço)</a>.</p>'
-                         '<script>(function(){var u="alexpmr",h="gmail.com",a=document.getElementById("em");a.href="mailto:"+u+"@"+h;a.textContent=u+"@"+h})()</script>')
+            body_html = ('<p>Fale com o Mountain Bike Brasília pelo e-mail <a class="em" href="#">(ative o JavaScript para ver o endereço)</a>.</p>'
+                         '<figure class="contato-foto" style="max-width:360px;margin:18px 0"><img style="width:100%;height:auto;display:block;border-radius:8px" src="/imagens/alex-rodrigues.jpg" alt="Alex Rodrigues de bike, com a camisa do Mountain Bike Brasília, à beira do Lago Paranoá" width="720" height="1280">'
+                         '<figcaption style="font-size:14px;color:#333">Alex Rodrigues - <a class="em" href="#">(ative o JavaScript para ver o endereço)</a></figcaption></figure>'
+                         '<script>(function(){var u="alexpmr",h="gmail.com";document.querySelectorAll("a.em").forEach(function(a){a.href="mailto:"+u+"@"+h;a.textContent=u+"@"+h})})()</script>')
         elif p['post_name'] == 'videos':
             body_html = '<p>Os vídeos do Mountain Bike Brasília estão no nosso canal do YouTube.</p>'
         else:
             body_html = render(c)
+        if p['post_name'] == 'quem-somos':  # foto trocada em dez/2026 (imagens/quem-somos-2004.jpg)
+            body_html = re.sub(r'<figure class="wp-caption alignnone">.*?</figure>', lambda m: QUEM_FIG, body_html, count=1, flags=re.S)
         if not strip_tags(body_html) and 'gallery' not in body_html and 'album' not in body_html: continue
         is_gal = 'class="gallery"' in body_html
         cr = crumbs([('Home', '/'), ('Mídia', '/midia/#fotos'), (p['post_title'], None)]) if is_gal else ''
