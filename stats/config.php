@@ -8,4 +8,5 @@ return [
     'cor'         => '#ffcc00',                      // cor de destaque (barra do topo, período escolhido)
     'cor_borda'   => '#e6b800',                      // tom mais escuro da cor de destaque
     'cor_link'    => '#7a5c00',                      // cor dos links (legível sobre branco)
+    'icone'       => '/assets/favicon.ico?v=2',        // ícone da aba do painel (caminho no site; '' = nenhum)
 ];

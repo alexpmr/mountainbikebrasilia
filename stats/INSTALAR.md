@@ -30,6 +30,7 @@ alexpmr/mountainbikebrasilia (pasta stats/, branch main). Site: <nome do site>, 
    - chave_local: "stats_nostats" (o mesmo nome usado em beacon.js);
    - cor, cor_borda, cor_link: a cor de destaque da identidade visual do site, um tom mais escuro dela e uma cor de
      link legível sobre branco (contraste de pelo menos 4,5:1).
+   - icone: o caminho do favicon do site (ex.: /favicon.svg), ou '' se o site não tiver um.
 5. Inclua <script src="/stats/beacon.js" defer></script> em TODAS as páginas públicas:
    - site gerado por script: no modelo (template) que o gerador usa e regenere as páginas (ou faça a mesma inserção
      em todos os .html já gerados, de forma idêntica à do modelo);
