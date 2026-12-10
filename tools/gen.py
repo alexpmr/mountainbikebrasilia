@@ -319,7 +319,7 @@ def pager_html(i, total, base):
 def chips_html(active):
     tipos = [('/noticias/', 'Todas'), ('/category/noticias/', 'Notícias'), ('/category/trilhas-e-rumos/', 'Relatos'), ('/category/artigos/', 'Artigos'), ('/category/dicas-e-truques/', 'Dicas')]
     assuntos = [(topic_url(k), n) for k, n in classify.ASSUNTOS if k != 'trilhas']
-    abr = [('/noticias/', 'Todas'), ('/noticias/df/', 'Distrito Federal'), ('/noticias/brasil/', 'Todo o país')]
+    abr = [('/noticias/', 'Todo o país'), ('/noticias/df/', 'Distrito Federal')]
     row = lambda lab, items: f'<div class="chips"><span class="lab">{lab}</span>' + ''.join(f'<a href="{u}"{" class=on" if u == active else ""}>{esc(n)}</a>' for u, n in items) + '</div>'
     return row('Onde', abr) + row('Tipo', tipos) + row('Assunto', assuntos)
 
@@ -399,7 +399,7 @@ def main():
     news = [p for p in posts if post_section(p) == 'noticias']
     intro_n = '<p class="lead">Notícias, relatos de pedais, artigos e dicas — tudo em um só lugar. Use os filtros para navegar por tipo ou por assunto.</p>'
     paginate('Notícias', news, '/noticias/', 'Notícias, relatos, artigos e dicas sobre mountain bike e ciclismo.', intro_n, chips_html('/noticias/'), section='noticias')
-    for sl, nome, alvo in (('df', 'Notícias do Distrito Federal', 'df'), ('brasil', 'Notícias de todo o país', 'br')):
+    for sl, nome, alvo in (('df', 'Notícias do Distrito Federal', 'df'),):
         its = [p for p in news if ESCOPO[p['ID']] == alvo]
         ln = {'df': 'Só o que acontece em Brasília e no Distrito Federal: ciclovias, eventos, segurança e o dia a dia dos ciclistas locais.', 'brasil': 'Notícias, lançamentos, competições e mobilidade de outras cidades, do Brasil e do mundo.'}[sl]
         paginate(nome, its, f'/noticias/{sl}/', ln, f'<p class="lead">{ln}</p>', chips_html(f'/noticias/{sl}/'), section='noticias')
@@ -462,7 +462,7 @@ def main():
             if u not in ('/', '/fotos/', '/videos/') and BASE + u not in urls and '/page/' not in u: urls.append(BASE + u)
     open(OUT + '/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{esc(u)}</loc></url>' for u in urls) + '</urlset>')
     open(OUT + '/robots.txt', 'w').write(f'User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n')
-    open(OUT + '/.htaccess', 'w').write('ErrorDocument 404 /404.html\nOptions -Indexes\nDirectoryIndex index.html\nRedirectMatch 301 ^/fotos/?$ /midia/#fotos\nRedirectMatch 301 ^/videos/?$ /midia/#videos\n' + ''.join('RedirectMatch 301 ^%s/?$ %s' % (o.rstrip(chr(47)).replace('.', chr(92)+'.'), n) + chr(10) for o, n in sorted(OLD2NEW.items())) + '<FilesMatch "^(README\\.md|\\.gitignore)$">\nRequire all denied\n</FilesMatch>\n<IfModule mod_deflate.c>\nAddOutputFilterByType DEFLATE text/html text/css application/javascript application/json application/xml\n</IfModule>\n<IfModule mod_expires.c>\nExpiresActive On\nExpiresByType image/jpeg "access plus 1 year"\nExpiresByType image/png "access plus 1 year"\nExpiresByType text/css "access plus 1 month"\nExpiresByType application/javascript "access plus 1 month"\n</IfModule>\n')
+    open(OUT + '/.htaccess', 'w').write('ErrorDocument 404 /404.html\nOptions -Indexes\nDirectoryIndex index.html\nRedirectMatch 301 ^/fotos/?$ /midia/#fotos\nRedirectMatch 301 ^/videos/?$ /midia/#videos\nRedirectMatch 301 ^/noticias/brasil/?$ /noticias/\n' + ''.join('RedirectMatch 301 ^%s/?$ %s' % (o.rstrip(chr(47)).replace('.', chr(92)+'.'), n) + chr(10) for o, n in sorted(OLD2NEW.items())) + '<FilesMatch "^(README\\.md|\\.gitignore)$">\nRequire all denied\n</FilesMatch>\n<IfModule mod_deflate.c>\nAddOutputFilterByType DEFLATE text/html text/css application/javascript application/json application/xml\n</IfModule>\n<IfModule mod_expires.c>\nExpiresActive On\nExpiresByType image/jpeg "access plus 1 year"\nExpiresByType image/png "access plus 1 year"\nExpiresByType text/css "access plus 1 month"\nExpiresByType application/javascript "access plus 1 month"\n</IfModule>\n')
     print('posts', len(posts), 'urls', len(urls))
 
 PTS = {}

@@ -261,7 +261,7 @@ def main():
                                    'Calendário de eventos, passeios, provas e campeonatos de ciclismo e mountain bike.', section='calendario'))
     injeta('/', bloco_home(ns, agenda), '<main id="conteudo">', ns, h1_arquivo='<h2 class="ptitle arq">Do arquivo do site (2012–2013)</h2>')
     injeta('/noticias/', bloco_noticias(ns), '<div class="list">', ns, antes_de=True)
-    for sl, alvo in (('df', 'df'), ('brasil', 'br')):
+    for sl, alvo in (('df', 'df'),):
         if os.path.exists(os.path.join(RAIZ, 'noticias', sl, 'index.html')):
             sub = [n for n in ns if onde(n) == alvo]
             injeta(f'/noticias/{sl}/', bloco_noticias(sub), '<div class="list">', ns, antes_de=True)
