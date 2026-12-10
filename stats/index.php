@@ -7,62 +7,35 @@ require __DIR__ . '/lib.php';
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex, nofollow');
 header('X-Frame-Options: DENY');
-session_name('mtbbstats');
-session_set_cookie_params(['path' => '/stats/', 'httponly' => true, 'samesite' => 'Strict', 'secure' => !empty($_SERVER['HTTPS'])]);
-session_start();
 
 function h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
-
-// ---------------- Acesso com senha ----------------
-$senhaFile = data_dir() . '/senha.txt';
-$hash = is_file($senhaFile) ? trim((string)file_get_contents($senhaFile)) : '';
 $msg = '';
 
-if (isset($_GET['sair'])) { $_SESSION = []; session_destroy(); header('Location: ./'); exit; }
-
-if (empty($_SESSION['ok'])) {
-    $gerado = '';
-    if ($hash === '' && isset($_POST['nova']) && strlen((string)$_POST['nova']) >= 8) $gerado = password_hash((string)$_POST['nova'], PASSWORD_DEFAULT);
-    if ($hash !== '' && isset($_POST['senha'])) {
-        if (password_verify((string)$_POST['senha'], $hash)) {
-            session_regenerate_id(true); $_SESSION['ok'] = 1; $_SESSION['csrf'] = bin2hex(random_bytes(16));
-            header('Location: ./'); exit;
-        }
-        sleep(2); $msg = 'Senha incorreta.';
+// Painel público, só leitura. Tarefas de manutenção rodam depois de a página ser entregue:
+// - importa os CSV do hPanel deixados na pasta importar/ (ao lado do banco);
+// - baixa a base de localização se faltar ou tiver mais de 35 dias.
+function manutencao(): void {
+    $lock = fopen(data_dir() . '/manutencao.lock', 'c');
+    if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) return;
+    @set_time_limit(900); ignore_user_abort(true);
+    $dir = data_dir() . '/importar';
+    if (!is_dir($dir)) @mkdir($dir, 0750, true);
+    foreach (glob($dir . '/*.csv') ?: [] as $f) {
+        $res = import_csv($f, preg_match('/br|brasilia/i', basename($f)) ? 'BR' : 'UTC');
+        @mkdir($dir . '/feitos', 0750, true);
+        rename($f, $dir . '/feitos/' . date('Ymd-His-') . basename($f));
+        kv('ultima_importacao', date('d/m/Y H:i') . ' — ' . basename($f) . ': ' . $res);
     }
-    login_page($hash, $gerado, $senhaFile, $msg); exit;
+    $geoAge = is_file(geo_file()) ? time() - filemtime(geo_file()) : PHP_INT_MAX;
+    $tent = (int)(kv('geo_tentativa') ?? 0);
+    if ($geoAge > 35 * 86400 && time() - $tent > 6 * 3600) { kv('geo_tentativa', (string)time()); geo_update(); }
+    flock($lock, LOCK_UN);
 }
-
-function login_page(string $hash, string $gerado, string $senhaFile, string $msg): void { ?>
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>Estatísticas — Mountain Bike Brasília</title>
-<style>body{font:16px/1.6 system-ui,sans-serif;background:#000;margin:0;color:#222}.box{max-width:520px;margin:8vh auto;background:#fff;padding:28px 30px;border-top:6px solid #ffcc00}
-h1{margin:0 0 12px;font-size:22px}input,button{font:inherit;padding:9px 12px;border:1px solid #bbb;border-radius:6px}button{background:#ffcc00;border-color:#e6b800;font-weight:700;cursor:pointer}
-code,textarea{font:13px ui-monospace,monospace;background:#f4f4f4;word-break:break-all}textarea{width:100%;height:70px}.err{color:#b00020}</style></head><body><div class="box">
-<h1>Estatísticas de acesso</h1>
-<?php if ($hash !== ''): ?>
-  <form method="post"><p><label>Senha<br><input type="password" name="senha" autofocus required autocomplete="current-password"></label></p>
-  <button>Entrar</button> <?php if ($msg) echo '<span class="err">' . h($msg) . '</span>'; ?></form>
-<?php elseif ($gerado !== ''): ?>
-  <p>Agora crie, pelo Gerenciador de Arquivos da Hostinger, o arquivo<br><code><?= h($senhaFile) ?></code><br>com este conteúdo (uma linha só):</p>
-  <textarea readonly onclick="this.select()"><?= h($gerado) ?></textarea>
-  <p>Depois <a href="./">recarregue esta página</a> e entre com a senha escolhida.</p>
-<?php else: ?>
-  <p>Primeiro acesso: escolha uma senha (mínimo 8 caracteres). Ela não é gravada daqui; esta página só gera o código que você vai colar num arquivo do servidor, para que ninguém além de você possa ativá-la.</p>
-  <form method="post"><p><input type="password" name="nova" minlength="8" required autocomplete="new-password"></p><button>Gerar código</button></form>
-<?php endif; ?>
-</div></body></html>
-<?php }
-
-// ---------------- Ações (importar CSV, atualizar base de localização) ----------------
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!hash_equals($_SESSION['csrf'] ?? '', (string)($_POST['csrf'] ?? ''))) { http_response_code(400); exit('Sessão expirada.'); }
-    $acao = $_POST['acao'] ?? '';
-    if ($acao === 'geo') $_SESSION['msg'] = geo_update();
-    if ($acao === 'csv' && !empty($_FILES['csv']['tmp_name'])) $_SESSION['msg'] = import_csv($_FILES['csv']['tmp_name'], (string)($_POST['tz'] ?? 'UTC'));
-    header('Location: ./' . (isset($_POST['volta']) ? '?' . preg_replace('/[^\w=&%.\-\[\]]/', '', (string)$_POST['volta']) : '')); exit;
-}
-if (!empty($_SESSION['msg'])) { $msg = $_SESSION['msg']; unset($_SESSION['msg']); }
+register_shutdown_function(function () {
+    if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+    elseif (function_exists('litespeed_finish_request')) litespeed_finish_request();
+    try { manutencao(); } catch (Throwable $e) { error_log('mtbb stats: ' . $e->getMessage()); }
+});
 
 // Importa o CSV de "Logs de acesso" do hPanel (colunas detectadas pelo cabeçalho).
 function import_csv(string $file, string $tz): string {
@@ -292,10 +265,10 @@ footer{color:var(--text-secondary);font-size:12px;text-align:center;margin-top:2
 </style></head>
 <body class="viz-root">
 <header class="top"><h1><a href="/">Mountain Bike Brasília</a> · Estatísticas de acesso</h1>
-<div class="r">Agora: <b style="color:#fff"><?= $agora ?></b> visitante<?= $agora === 1 ? '' : 's' ?> (últimos 30 min) · <a href="?sair=1">Sair</a></div></header>
+<div class="r">Agora: <b style="color:#fff"><?= $agora ?></b> visitante<?= $agora === 1 ? '' : 's' ?> (últimos 30 min)</div></header>
 <main>
 <?php if ($msg): ?><div class="msg"><?= h($msg) ?></div><?php endif; ?>
-<?php if (!$geoOk): ?><div class="msg">A base de localização por IP ainda não foi instalada: países, estados e cidades ficarão vazios. Abra <b>Gerenciar dados</b>, no fim da página, e clique em <b>Baixar/atualizar base de localização</b>.</div><?php endif; ?>
+<?php if (!$geoOk): ?><div class="msg">A base de localização por IP está sendo baixada; países, estados e cidades aparecem nos próximos acessos.</div><?php endif; ?>
 
 <form class="filters" method="get">
   <div class="pills"><?php foreach ($presets as $k => [$lbl]) echo '<a class="' . ($per === $k ? 'on' : '') . '" href="' . h($qs(['per' => $k, 'de' => null, 'ate' => null])) . '">' . h($lbl) . '</a>'; ?></div>
@@ -335,24 +308,15 @@ footer{color:var(--text-secondary);font-size:12px;text-align:center;margin-top:2
 
 <div class="grid2" id="tabs"></div>
 
-<details class="adm card"><summary><b>Gerenciar dados</b></summary>
-  <form method="post" enctype="multipart/form-data">
-    <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="acao" value="csv"><input type="hidden" name="volta" value="<?= h(ltrim($qs(), '?')) ?>">
-    <p><b>Importar logs de acesso do hPanel</b> (Hostinger → Analytics → Access logs → Download logs). A Hostinger guarda só 7 dias: importe toda semana. Linhas repetidas são ignoradas.</p>
-    <input type="file" name="csv" accept=".csv,text/csv" required>
-    <label>Horário do arquivo <select name="tz"><option value="UTC">UTC</option><option value="BR">Brasília</option></select></label>
-    <button>Importar</button>
-  </form>
-  <form method="post">
-    <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="acao" value="geo">
-    <p><b>Base de localização por IP</b>: <?= $geoOk ? 'instalada (' . h(kv('geo_version') ?? 'versão desconhecida') . ')' : 'não instalada' ?>. A DB-IP publica uma nova todo mês.</p>
-    <button>Baixar/atualizar base de localização</button> <span class="note">(cerca de 60 MB; pode levar um minuto)</span>
-  </form>
-  <p><button type="button" id="eu" class="more"></button></p>
+<details class="adm card"><summary><b>Sobre estes dados</b></summary>
+  <p class="note"><b>Visitantes (script do site)</b>: cada página aberta num navegador é contada. Robôs não entram.</p>
+  <p class="note"><b>Log do servidor</b>: registros de acesso da Hostinger (inclui robôs, imagens e erros 404), importados dos arquivos CSV baixados do painel da hospedagem.
+  <?php if ($ult = kv('ultima_importacao')) echo 'Última importação: ' . h($ult); ?></p>
+  <p class="note">Localização: <?= $geoOk ? 'base DB-IP ' . h(kv('geo_version') ?? '') : 'ainda não instalada' ?>, atualizada sozinha todo mês.</p>
   <p class="note">Registros guardados:
-  <?php foreach ($total as $t) echo h($t['src'] === 'js' ? 'script' : 'log') . ': ' . $fmt($t['n']) . ' (' . $brd($t['a']) . ' a ' . $brd($t['b']) . ') · '; ?>
-  Pasta de dados: <code><?= h(data_dir()) ?></code></p>
-  <p class="note">Privacidade: não há cookies de rastreamento. O IP é guardado sem o último número, e o visitante é identificado só por um código que muda a cada dia.</p>
+  <?php foreach ($total as $t) echo h($t['src'] === 'js' ? 'script' : 'log') . ': ' . $fmt($t['n']) . ' (' . $brd($t['a']) . ' a ' . $brd($t['b']) . ') · '; ?></p>
+  <p class="note">Privacidade: não há cookies de rastreamento nem IPs exibidos. O IP é guardado sem o último número, e o visitante é identificado só por um código que muda a cada dia.</p>
+  <p><button type="button" id="eu" class="more"></button></p>
 </details>
 <footer><a href="https://db-ip.com">IP Geolocation by DB-IP</a> (CC BY 4.0) · Mapa © OpenStreetMap</footer>
 </main>
