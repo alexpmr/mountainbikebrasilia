@@ -9,3 +9,7 @@ Thumbs.db
 *.log
 *.GOTMLS
 __pycache__/
+
+# dados das estatísticas (quando não dá para guardar fora do public_html)
+/stats/dados/*
+!/stats/dados/.htaccess
