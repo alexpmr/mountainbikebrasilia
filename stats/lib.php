@@ -1,8 +1,14 @@
 <?php
-// Estatísticas de acesso do Mountain Bike Brasília — funções comuns.
+// Estatísticas de acesso (/stats) — funções comuns. O que é próprio do site fica em config.php.
 // Dados (SQLite, base de localização, senha) ficam FORA da pasta pública quando possível.
 declare(strict_types=1);
 if (!defined('MTBB_STATS')) { http_response_code(403); exit; }
+
+function cfg(string $k): string {
+    static $c = null;
+    $c = $c ?? require __DIR__ . '/config.php';
+    return (string)($c[$k] ?? '');
+}
 
 date_default_timezone_set('America/Sao_Paulo');
 
@@ -11,7 +17,7 @@ function data_dir(): string {
     if ($d !== null) return $d;
     $root = rtrim($_SERVER['DOCUMENT_ROOT'] ?? '', '/');
     $cands = [];
-    if ($root !== '') $cands[] = dirname($root) . '/mtbb-stats';   // ex.: domains/site/mtbb-stats (fora do public_html)
+    if ($root !== '') $cands[] = dirname($root) . '/' . cfg('pasta_dados');   // ex.: domains/site/<pasta> (fora do public_html)
     $cands[] = __DIR__ . '/dados';                                   // reserva: protegida por .htaccess
     foreach ($cands as $c) {
         if ((is_dir($c) || @mkdir($c, 0750, true)) && is_writable($c)) return $d = $c;
@@ -119,7 +125,7 @@ function parse_ua(string $ua): array {
 function ref_host(string $ref): string {
     $h = strtolower((string)parse_url($ref, PHP_URL_HOST));
     $h = preg_replace('/^(www\.|m\.|l\.|lm\.)/', '', $h);
-    if ($h === 'mountainbikebrasilia.com.br') return '';
+    if ($h === preg_replace('/^www\./', '', strtolower(cfg('dominio')))) return '';
     if (preg_match('/(^|\.)google\./', $h)) return 'Google';
     if (preg_match('/(^|\.)bing\.com$/', $h)) return 'Bing';
     if (preg_match('/facebook\.com$|fb\.me$/', $h)) return 'Facebook';

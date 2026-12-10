@@ -175,9 +175,9 @@
   }
 
   // ---------- Não contar os próprios acessos (localStorage do domínio) ----------
-  var eu = document.getElementById('eu');
-  function euTxt() { var on = localStorage.getItem('mtbb_nostats') === '1'; eu.textContent = on ? '✓ Este navegador não é contado. Clique para voltar a contar.' : 'Não contar os acessos deste navegador'; }
-  if (eu) { euTxt(); eu.addEventListener('click', function () { if (localStorage.getItem('mtbb_nostats') === '1') localStorage.removeItem('mtbb_nostats'); else localStorage.setItem('mtbb_nostats', '1'); euTxt(); }); }
+  var eu = document.getElementById('eu'), NK = window.NOSTATS || 'stats_nostats';
+  function euTxt() { var on = localStorage.getItem(NK) === '1'; eu.textContent = on ? '✓ Este navegador não é contado. Clique para voltar a contar.' : 'Não contar os acessos deste navegador'; }
+  if (eu) { euTxt(); eu.addEventListener('click', function () { if (localStorage.getItem(NK) === '1') localStorage.removeItem(NK); else localStorage.setItem(NK, '1'); euTxt(); }); }
 
   serie(); heat(); tabs(); recentes(); mapa();
   var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(serie, 150); });
