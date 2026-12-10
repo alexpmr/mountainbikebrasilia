@@ -35,12 +35,12 @@ def lista(itens):
     return ''.join(f'<li><a href="{e(x["link"])}" rel="noopener" target="_blank"><b>{e(x["nome"])}</b></a><br><span>{e(x["texto"])}</span></li>' for x in itens)
 
 FILTRO = ('<div class="chips" id="evf"><span class="lab">Onde</span><a href="#" data-f="all" class="on">Todo o país</a><a href="#" data-f="df">Distrito Federal</a>'
-          '<label class="sw"><input type="checkbox" id="evaud" checked> incluir audax (BRM)</label></div><p class="count" id="evn" aria-live="polite"></p>'
-          '<script>(function(){var f="all",box=document.getElementById("evf");if(!box)return;var au=document.getElementById("evaud");'
+          '<a href="#" id="evaud" class="on" role="switch" aria-checked="true">Incluir audax</a></div><p class="count" id="evn" aria-live="polite"></p>'
+          '<script>(function(){var f="all",box=document.getElementById("evf");if(!box)return;var au=document.getElementById("evaud");au.checked=true;'
           'function ap(){var n=0;[].forEach.call(document.querySelectorAll(".ev"),function(l){var d=l.dataset.df==="1",ok=(f==="all"||d)&&(au.checked||l.dataset.g!=="audax");l.style.display=ok?"":"none";if(ok)n++});'
           '[].forEach.call(document.querySelectorAll(".mb"),function(m){var v=[].some.call(m.querySelectorAll(".ev"),function(l){return l.style.display!=="none"});m.style.display=v?"":"none"});'
           'document.getElementById("evn").textContent=n+(n===1?" evento":" eventos")+(n?"":" — nenhum com esse filtro")}'
-          'box.addEventListener("click",function(e){var a=e.target.closest("a[data-f]");if(!a)return;e.preventDefault();[].forEach.call(box.querySelectorAll("a"),function(x){x.classList.remove("on")});a.classList.add("on");f=a.dataset.f;ap()});au.addEventListener("change",ap);ap()})()</script>')
+          'box.addEventListener("click",function(e){var t=e.target.closest("#evaud");if(t){e.preventDefault();au.checked=!au.checked;t.classList.toggle("on",au.checked);t.setAttribute("aria-checked",au.checked);ap();return}var a=e.target.closest("a[data-f]");if(!a)return;e.preventDefault();[].forEach.call(box.querySelectorAll("a[data-f]"),function(x){x.classList.remove("on")});a.classList.add("on");f=a.dataset.f;ap()});ap()})()</script>')
 
 def pagina():
     d = dados()
