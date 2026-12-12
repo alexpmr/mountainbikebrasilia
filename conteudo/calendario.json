@@ -1,6 +1,19 @@
 {
- "atualizado": "2026-12-11",
+ "atualizado": "2026-12-12",
  "proximos": [
+  {
+   "data": "2026-12-12",
+   "fim": null,
+   "quando": "Sáb, 12 de dezembro de 2026",
+   "nome": "Bora de Bike – Especial de Natal do Mutirama",
+   "tipo": "Passeio ciclístico noturno",
+   "local": "Goiânia – GO (Parque Mutirama)",
+   "detalhe": "Passeio de 10 km com largada às 19h; entrega de camisetas a partir das 17h aos 1.500 primeiros inscritos, mediante doação de alimento. Sorteio de bicicletas às 20h30.",
+   "link": "https://www.goiania.go.gov.br/agora/mutirama-recebe-edicao-especial-do-bora-de-bike-de-natal-neste-sabado-12-12",
+   "fonte": "Prefeitura de Goiânia",
+   "df": false,
+   "incluido": "2026-12-12"
+  },
   {
    "data": "2026-12-13",
    "fim": null,
@@ -139,6 +152,20 @@
    "df": true,
    "grupo": "rebas",
    "incluido": "2026-12-09"
+  },
+  {
+   "data": "2027-01-17",
+   "fim": null,
+   "quando": "Dom, 17 de janeiro de 2027",
+   "nome": "Caliandras – Rebas",
+   "tipo": "Pedal Oficial (Rebas)",
+   "local": "Torre de TV Digital – DF",
+   "detalhe": "Pedal oficial do grupo Rebas do Cerrado, às 9h. Encontro: Torre TV Digital. Nível Fácil - Indicada para iniciantes.",
+   "link": "https://www.rebas.com.br/trilhas/caliandras",
+   "fonte": "Rebas do Cerrado",
+   "df": true,
+   "grupo": "rebas",
+   "incluido": "2026-12-12"
   },
   {
    "data": "2026-12-12",
