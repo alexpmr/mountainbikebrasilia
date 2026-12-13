@@ -1,5 +1,5 @@
 {
- "atualizado": "2026-12-12",
+ "atualizado": "2026-12-13",
  "proximos": [
   {
    "data": "2026-12-12",
@@ -166,104 +166,6 @@
    "df": true,
    "grupo": "rebas",
    "incluido": "2026-12-12"
-  },
-  {
-   "data": "2026-12-12",
-   "fim": null,
-   "quando": "Sáb, 12 de dezembro de 2026",
-   "nome": "BRM 200 km – Audax Goias",
-   "tipo": "Audax (BRM)",
-   "local": "GO",
-   "detalhe": "Brevet de 200 km organizado pelo clube Audax Goias (GO), homologado pelo Audax Club Parisien. Percurso, largada e inscrição com o clube organizador.",
-   "link": "http://audaxgoias.blogspot.com.br",
-   "fonte": "Randonneurs Brasil",
-   "df": false,
-   "grupo": "audax",
-   "incluido": "2026-12-09"
-  },
-  {
-   "data": "2026-12-12",
-   "fim": null,
-   "quando": "Sáb, 12 de dezembro de 2026",
-   "nome": "BRM 300 km – Audax Randonneurs Bento Gonçalves",
-   "tipo": "Audax (BRM)",
-   "local": "RS",
-   "detalhe": "Brevet de 300 km organizado pelo clube Audax Randonneurs Bento Gonçalves (RS), homologado pelo Audax Club Parisien. Percurso, largada e inscrição com o clube organizador.",
-   "link": "http://audaxbento.com.br",
-   "fonte": "Randonneurs Brasil",
-   "df": false,
-   "grupo": "audax",
-   "incluido": "2026-12-09"
-  },
-  {
-   "data": "2026-12-12",
-   "fim": null,
-   "quando": "Sáb, 12 de dezembro de 2026",
-   "nome": "BRM 200 km – Audax Randonneurs São Paulo",
-   "tipo": "Audax (BRM)",
-   "local": "SP",
-   "detalhe": "Brevet de 200 km organizado pelo clube Audax Randonneurs São Paulo (SP), homologado pelo Audax Club Parisien. Percurso, largada e inscrição com o clube organizador.",
-   "link": "http://www.audaxsp.com",
-   "fonte": "Randonneurs Brasil",
-   "df": false,
-   "grupo": "audax",
-   "incluido": "2026-12-09"
-  },
-  {
-   "data": "2026-12-12",
-   "fim": null,
-   "quando": "Sáb, 12 de dezembro de 2026",
-   "nome": "BRM 200 e 300 km – Inconfidentes Pedalantes",
-   "tipo": "Audax (BRM)",
-   "local": "MG",
-   "detalhe": "Brevets de 200 e 300 km organizados pelo clube Inconfidentes Pedalantes (MG), homologados pelo Audax Club Parisien. Percurso, largada e inscrição com o clube organizador.",
-   "link": "http://www.inconfidentespedalantes.org",
-   "fonte": "Randonneurs Brasil",
-   "df": false,
-   "grupo": "audax",
-   "incluido": "2026-12-09"
-  },
-  {
-   "data": "2026-12-12",
-   "fim": null,
-   "quando": "Sáb, 12 de dezembro de 2026",
-   "nome": "BRM 300 km – Randoneiro Cristal",
-   "tipo": "Audax (BRM)",
-   "local": "GO",
-   "detalhe": "Brevet de 300 km organizado pelo clube Randoneiro Cristal (GO), homologado pelo Audax Club Parisien. Percurso, largada e inscrição com o clube organizador.",
-   "link": "http://randoneirocristal.com.br",
-   "fonte": "Randonneurs Brasil",
-   "df": false,
-   "grupo": "audax",
-   "incluido": "2026-12-09"
-  },
-  {
-   "data": "2026-12-12",
-   "fim": null,
-   "quando": "Sáb, 12 de dezembro de 2026",
-   "nome": "BRM 300 km – Randonneurs RS",
-   "tipo": "Audax (BRM)",
-   "local": "RS",
-   "detalhe": "Brevet de 300 km organizado pelo clube Randonneurs RS (RS), homologado pelo Audax Club Parisien. Percurso, largada e inscrição com o clube organizador.",
-   "link": "http://www.randonneurs.com.br",
-   "fonte": "Randonneurs Brasil",
-   "df": false,
-   "grupo": "audax",
-   "incluido": "2026-12-09"
-  },
-  {
-   "data": "2026-12-12",
-   "fim": null,
-   "quando": "Sáb, 12 de dezembro de 2026",
-   "nome": "BRM 300 km – Randonneurs Rio",
-   "tipo": "Audax (BRM)",
-   "local": "RJ",
-   "detalhe": "Brevet de 300 km organizado pelo clube Randonneurs Rio (RJ), homologado pelo Audax Club Parisien. Percurso, largada e inscrição com o clube organizador.",
-   "link": "http://randonneursrio.com.br",
-   "fonte": "Randonneurs Brasil",
-   "df": false,
-   "grupo": "audax",
-   "incluido": "2026-12-09"
   },
   {
    "data": "2026-12-19",
@@ -2840,6 +2742,19 @@
    "df": false,
    "grupo": "audax",
    "incluido": "2026-12-09"
+  },
+  {
+   "data": "2027-01-31",
+   "fim": null,
+   "quando": "Domingo, 31 de janeiro de 2027",
+   "nome": "1ª Etapa Copa Cristal de MTB 2027 (Ouro Fino/Chora no Vento)",
+   "tipo": "Maratona MTB (XCM)",
+   "local": "Cristalina – GO (CTG Nova Querência)",
+   "detalhe": "Prova de XCM por estradas de chão, trechos rápidos e subidas fortes, com percurso reduzido para as categorias não oficiais. Atividades a partir das 6h30 e largada às 9h; inscrições pelo Ticket do Atleta.",
+   "link": "https://ticketdoatleta.com.br/evento/1-etapa-copa-cristal-de-mtb-2027",
+   "fonte": "Ticket do Atleta",
+   "df": true,
+   "incluido": "2026-12-13"
   }
  ],
  "brasilia": [],
