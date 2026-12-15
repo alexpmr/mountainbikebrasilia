@@ -1,5 +1,5 @@
 {
- "atualizado": "2026-12-14",
+ "atualizado": "2026-12-15",
  "proximos": [
   {
    "data": "2026-12-12",
@@ -137,6 +137,20 @@
    "fonte": "Ticket do Atleta",
    "df": true,
    "incluido": "2026-12-13"
+  },
+  {
+   "data": "2027-01-17",
+   "fim": null,
+   "quando": "Dom, 17 de janeiro de 2027",
+   "nome": "Caliandras – Rebas",
+   "tipo": "Pedal Oficial (Rebas)",
+   "local": "Torre de TV Digital – DF",
+   "detalhe": "Pedal oficial do grupo Rebas do Cerrado, às 9h. Encontro: Torre TV Digital. Nível Fácil - Indicada para iniciantes.",
+   "link": "https://www.rebas.com.br/trilhas/caliandras",
+   "fonte": "Rebas do Cerrado",
+   "df": true,
+   "grupo": "rebas",
+   "incluido": "2026-12-12"
   },
   {
    "data": "2026-12-19",
@@ -2713,20 +2727,6 @@
    "df": false,
    "grupo": "audax",
    "incluido": "2026-12-09"
-  },
-  {
-   "data": "2027-01-17",
-   "fim": null,
-   "quando": "Dom, 17 de janeiro de 2027",
-   "nome": "Caliandras – Rebas",
-   "tipo": "Pedal Oficial (Rebas)",
-   "local": "Torre de TV Digital – DF",
-   "detalhe": "Pedal oficial do grupo Rebas do Cerrado, às 9h. Encontro: Torre TV Digital. Nível Fácil - Indicada para iniciantes.",
-   "link": "https://www.rebas.com.br/trilhas/caliandras",
-   "fonte": "Rebas do Cerrado",
-   "df": true,
-   "grupo": "rebas",
-   "incluido": "2026-12-12"
   }
  ],
  "brasilia": [],
