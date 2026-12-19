@@ -1,5 +1,5 @@
 {
- "atualizado": "2026-12-18",
+ "atualizado": "2026-12-19",
  "proximos": [
   {
    "data": "2026-12-12",
@@ -2728,6 +2728,19 @@
    "df": false,
    "grupo": "audax",
    "incluido": "2026-12-09"
+  },
+  {
+   "data": "2027-03-07",
+   "fim": null,
+   "quando": "Dom, 7 de março de 2027",
+   "nome": "UCI Gravel World Series Brasil 2027",
+   "tipo": "Gravel (classificatória para o Mundial UCI)",
+   "local": "Camboriú – SC (Instituto Federal Catarinense)",
+   "detalhe": "Gran Fondo de 100 km (1.642 m de subida) e Medio Fondo de cerca de 80 km, 90% em terra, com vagas para o Mundial de Gravel; Social Ride de 40 km sem classificação. Segundo lote de inscrições até 31/12.",
+   "link": "https://www.ucigravelbrasil.com.br",
+   "fonte": "Bikemagazine / Riders Sports",
+   "df": false,
+   "incluido": "2026-12-19"
   }
  ],
  "brasilia": [],
