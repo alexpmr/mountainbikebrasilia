@@ -223,7 +223,7 @@ def rel_all(c): return re.sub(r'https?://(www\.)?mountainbikebrasilia\.com\.br',
 
 # ---- layout
 QUEM_DESC = 'Quem somos: o Mountain Bike Brasília, grupo de pedais, trilhas e cicloviagens em Brasília desde 2001.'
-QUEM_FIG = '<figure class="wp-caption alignnone"><a href="/imagens/quem-somos-2004.jpg"><img loading="lazy" alt="Integrantes do Mountain Bike Brasília, de camisa amarela, com as bicicletas numeradas numa estrada de terra no cerrado" src="/imagens/quem-somos-2004.jpg" width="1200" height="900" style="width:100%;height:auto"></a><figcaption>A turma do Mountain Bike Brasília numa prova em 1º de maio de 2004.</figcaption></figure>'
+QUEM_FIG = '<figure class="wp-caption alignnone"><a href="/imagens/quem-somos-2004.jpg?v=2"><img loading="lazy" alt="Integrantes do Mountain Bike Brasília, de camisa amarela, com as bicicletas numeradas numa estrada de terra no cerrado" src="/imagens/quem-somos-2004.jpg?v=2" width="1600" height="1200" style="width:100%;height:auto"></a><figcaption>A turma do Mountain Bike Brasília numa prova em 1º de maio de 2004.</figcaption></figure>'
 MENU = [('Home', '/', 'home'), ('Quem somos', '/quem-somos/', 'quem'), ('Notícias', '/noticias/', 'noticias'),
         ('Trilhas', '/tracklogs/', 'trilhas'), ('Calendário', '/calendario/', 'calendario'), ('Mídia', '/midia/', 'midia'), ('Classificados', '/classificados/', 'classificados'), ('Contato', '/contato/', 'contato')]
 def section_of(path):
