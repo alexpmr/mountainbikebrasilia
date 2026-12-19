@@ -225,7 +225,7 @@ def rel_all(c): return re.sub(r'https?://(www\.)?mountainbikebrasilia\.com\.br',
 QUEM_DESC = 'Quem somos: o Mountain Bike Brasília, grupo de pedais, trilhas e cicloviagens em Brasília desde 2001.'
 QUEM_FIG = '<figure class="wp-caption alignnone"><a href="/imagens/quem-somos-2004.jpg"><img loading="lazy" alt="Integrantes do Mountain Bike Brasília, de camisa amarela, com as bicicletas numeradas numa estrada de terra no cerrado" src="/imagens/quem-somos-2004.jpg" width="1200" height="900" style="width:100%;height:auto"></a><figcaption>A turma do Mountain Bike Brasília numa prova em 1º de maio de 2004.</figcaption></figure>'
 MENU = [('Home', '/', 'home'), ('Quem somos', '/quem-somos/', 'quem'), ('Notícias', '/noticias/', 'noticias'),
-        ('Trilhas', '/tracklogs/', 'trilhas'), ('Calendário', '/calendario/', 'calendario'), ('Mídia', '/midia/', 'midia'), ('Contato', '/contato/', 'contato')]
+        ('Trilhas', '/tracklogs/', 'trilhas'), ('Calendário', '/calendario/', 'calendario'), ('Mídia', '/midia/', 'midia'), ('Classificados', '/classificados/', 'classificados'), ('Contato', '/contato/', 'contato')]
 def section_of(path):
     if path == '/': return 'home'
     if path.startswith('/noticias/') or any(path.startswith(f'/category/{x}/') for x in NEWS_SLUGS): return 'noticias'
@@ -264,7 +264,7 @@ def layout(title, body, path, desc='', extra_head='', extra_body='', og_img=None
 <form class="nsf" action="/busca/" method="get" role="search"><input name="q" type="search" placeholder="Buscar…" aria-label="Buscar no site"></form></div>
 {main}
 <footer><div class="fcols"><div><strong>Mountain Bike Brasília</strong><br>Pedais, trilhas e cicloviagens desde 2001.</div>
-<div><a href="/noticias/">Notícias</a> · <a href="/tracklogs/">Trilhas</a> · <a href="/calendario/">Calendário</a> · <a href="/midia/">Mídia</a> · <a href="/contato/">Contato</a></div></div>
+<div><a href="/noticias/">Notícias</a> · <a href="/tracklogs/">Trilhas</a> · <a href="/calendario/">Calendário</a> · <a href="/midia/">Mídia</a> · <a href="/classificados/">Classificados</a> · <a href="/contato/">Contato</a></div></div>
 <p>Por Alex Rodrigues, 2026</p></footer></div>
 <button class="totop" aria-label="Voltar ao topo" hidden>↑</button>
 <script src="/assets/lightbox.js?v=20261209b" defer></script><script src="/assets/site.js?v=20261210t" defer></script>{extra_body}</body></html>'''
