@@ -1,6 +1,6 @@
 ---
 titulo: "Mondraker encerra sua equipe de fábrica de XC após duas temporadas na Copa do Mundo"
-publicado: 2026-12-11T08:21:00-03:00
+publicado: 2026-12-11T07:21:00-03:00
 assunto: competicoes
 imagem: /imagens/noticias/2026-12-11-mondraker-fecha-equipe-xc.jpg
 imagem_alt: Mona Mitterwallner, de uniforme azul da Mondraker, comemora com os braços abertos ao cruzar a chegada

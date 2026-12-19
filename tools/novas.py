@@ -35,7 +35,7 @@ def fdate(s):
 def fdatetime(s): return fdate(s) + ' às ' + s[11:16].replace(':', 'h')
 
 # ---------- leitura das notícias
-def ler(fp):
+def cabecalho(fp):
     t = open(fp, encoding='utf-8').read().replace('\r\n', '\n')
     m = re.match(r'---\n(.*?)\n---\n(.*)', t, re.S)
     if not m: raise SystemExit(f'{fp}: falta o cabeçalho entre linhas ---')
@@ -46,6 +46,10 @@ def ler(fp):
         v = v.strip()
         if len(v) >= 2 and v[0] == v[-1] and v[0] in '"\'': v = v[1:-1]
         meta[k.strip()] = v
+    return meta, m
+
+def ler(fp):
+    meta, m = cabecalho(fp)
     for k in OBRIG:
         if not meta.get(k): raise SystemExit(f'{fp}: campo obrigatório ausente: {k}')
     if meta['assunto'] not in ASSUNTOS: raise SystemExit(f'{fp}: assunto inválido "{meta["assunto"]}" (use: {", ".join(ASSUNTOS)})')
@@ -98,7 +102,7 @@ def resumo(n, k=30):
 
 # ---------- layout (igual ao de gen.py)
 MENU = [('Home', '/', 'home'), ('Quem somos', '/quem-somos/', 'quem'), ('Notícias', '/noticias/', 'noticias'),
-        ('Trilhas', '/tracklogs/', 'trilhas'), ('Calendário', '/calendario/', 'calendario'), ('Mídia', '/midia/', 'midia'), ('Contato', '/contato/', 'contato')]
+        ('Trilhas', '/tracklogs/', 'trilhas'), ('Calendário', '/calendario/', 'calendario'), ('Mídia', '/midia/', 'midia'), ('Classificados', '/classificados/', 'classificados'), ('Contato', '/contato/', 'contato')]
 def recentes(ns, k=7):
     return ''.join(f'<li><a href="{n["url"]}">{esc(n["titulo"])}</a><small>{fdate(n["publicado"])}</small></li>' for n in ns[:k])
 def sidebar(ns):
@@ -124,7 +128,7 @@ def layout(title, body, path, ns, desc='', og_img=None, section='', og_type='web
 <form class="nsf" action="/busca/" method="get" role="search"><input name="q" type="search" placeholder="Buscar…" aria-label="Buscar no site"></form></div>
 <div class="cols"><main id="conteudo">{body}</main>{sidebar(ns)}</div>
 <footer><div class="fcols"><div><strong>Mountain Bike Brasília</strong><br>Pedais, trilhas e cicloviagens desde 2001.</div>
-<div><a href="/noticias/">Notícias</a> · <a href="/tracklogs/">Trilhas</a> · <a href="/calendario/">Calendário</a> · <a href="/midia/">Mídia</a> · <a href="/contato/">Contato</a></div></div>
+<div><a href="/noticias/">Notícias</a> · <a href="/tracklogs/">Trilhas</a> · <a href="/calendario/">Calendário</a> · <a href="/midia/">Mídia</a> · <a href="/classificados/">Classificados</a> · <a href="/contato/">Contato</a></div></div>
 <p>Por Alex Rodrigues, 2026</p></footer></div>
 <button class="totop" aria-label="Voltar ao topo" hidden>↑</button>
 <script src="/assets/lightbox.js?v=20261209b" defer></script><script src="/assets/site.js?v=20261210t" defer></script></body></html>'''
@@ -152,7 +156,7 @@ def tags(n):
 def cartao(n, big=False, k=26):
     dt = n['publicado']
     return (f'<article class="item{" big" if big else ""}"><a class="th" href="{n["url"]}" tabindex="-1" aria-hidden="true">{thumb(n)}</a><div class="tx">'
-            f'<p class="meta"><time datetime="{dt[:16]}">{fdatetime(dt)}</time></p>'
+            f'<p class="meta"><time datetime="{dt}">{fdatetime(dt)}</time></p>'
             f'<h2><a href="{n["url"]}">{esc(n["titulo"])}</a></h2>'
             f'<p class="ex">{esc(resumo(n, 38 if big else k))}</p><p class="tags">{tags(n)}</p></div></article>')
 def evmini(evs):
@@ -212,7 +216,7 @@ def pagina_noticia(n, ns, i):
     newer = ns[i - 1] if i > 0 else None
     pn = '<div class="prevnext">' + (f'<a class="pv" href="{older["url"]}"><small>‹ Anterior</small>{esc(older["titulo"])}</a>' if older else '<span></span>') + \
          (f'<a class="nx" href="{newer["url"]}"><small>Próxima ›</small>{esc(newer["titulo"])}</a>' if newer else '<span></span>') + '</div>'
-    body = (f'{cr}<article class="post"><h1>{esc(tit)}</h1><p class="meta"><time datetime="{dt[:16]}">{fdatetime(dt)}</time></p>'
+    body = (f'{cr}<article class="post"><h1>{esc(tit)}</h1><p class="meta"><time datetime="{dt}">{fdatetime(dt)}</time></p>'
             f'<p class="tags">{tags(n)}</p><div class="body">{fig}{paragrafos(n["corpo"])}{fonte}</div></article>{rel_html}{pn}')
     escreve(n['url'], layout(tit, body, n['url'], ns, resumo(n, 30), n.get('imagem'), 'noticias', 'article').replace('<html', MARCA + '<html', 1))
 
@@ -252,6 +256,53 @@ def sitemap(extra):
     s = open(fp, encoding='utf-8').read()
     novos = ''.join(f'<url><loc>{esc(BASE + u)}</loc></url>' for u in extra if f'<loc>{esc(BASE + u)}</loc>' not in s)
     if novos: open(fp, 'w', encoding='utf-8').write(s.replace('</urlset>', novos + '</urlset>'))
+
+# ---------- classificados (conteudo/classificados/AAAA-MM-DD-slug.md)
+# Cabeçalho: titulo, preco, publicado, anunciante, telefone (obrigatórios); categoria, imagem, imagem_alt, vendido: sim (opcionais).
+# Para tirar um anúncio do ar, apague o arquivo .md (e as imagens) e rode novas.py.
+CL_OBRIG = ('titulo', 'preco', 'publicado', 'anunciante', 'telefone')
+def classificados():
+    pasta = os.path.join(RAIZ, 'conteudo', 'classificados')
+    out = []
+    if not os.path.isdir(pasta): return out
+    for f in sorted(os.listdir(pasta)):
+        if not f.endswith('.md'): continue
+        fp = os.path.join(pasta, f)
+        if not re.match(r'\d{4}-\d\d-\d\d-[a-z0-9-]+\.md$', f): raise SystemExit(f'{fp}: nome deve ser AAAA-MM-DD-slug.md')
+        c, m = cabecalho(fp)
+        for k in CL_OBRIG:
+            if not c.get(k): raise SystemExit(f'{fp}: campo obrigatório ausente: {k}')
+        if c.get('imagem'):
+            for q in (c['imagem'], c['imagem'].replace('/imagens/classificados/', '/imagens/classificados/thumbs/', 1)):
+                if not os.path.exists(os.path.join(RAIZ, q.lstrip('/'))): raise SystemExit(f'{fp}: imagem não encontrada: {q}')
+        c.update(id=f[11:-3], corpo=m.group(2).strip())
+        out.append(c)
+    return sorted(out, key=lambda c: c['publicado'], reverse=True)
+
+def anuncio(c):
+    dig = re.sub(r'\D', '', c['telefone'])
+    wa = 'https://wa.me/' + (dig if dig.startswith('55') else '55' + dig)
+    th = c.get('imagem', '').replace('/imagens/classificados/', '/imagens/classificados/thumbs/', 1)
+    img = (f'<a class="lb" href="{esc(c["imagem"])}" data-g="cl-{c["id"]}" title="{esc(c["titulo"])}" style="flex:0 0 240px;max-width:100%">'
+           f'<img src="{esc(th)}" alt="{esc(c.get("imagem_alt", c["titulo"]))}" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;border:1px solid #ddd"></a>') if c.get('imagem') else ''
+    vend = c.get('vendido', '').lower() in ('sim', 's', 'true', '1')
+    tag = f'<span class="tag tipo">{esc(c["categoria"])}</span> ' if c.get('categoria') else ''
+    preco = f'<p style="font:800 24px system-ui;margin:6px 0">{esc(c["preco"])}' + (' <span class="tag" style="background:#c00;color:#fff">VENDIDO</span>' if vend else '') + '</p>'
+    contato = ('' if vend else
+               f'<p style="margin:12px 0 4px"><b>{esc(c["anunciante"])}</b> · {esc(c["telefone"])}</p>'
+               f'<p style="display:flex;flex-wrap:wrap;gap:8px;margin:0"><a href="{wa}" rel="noopener" target="_blank" style="background:#25d366;color:#fff;font-weight:700;padding:7px 14px;border-radius:20px">WhatsApp</a>'
+               f'<a href="tel:+{dig if dig.startswith("55") else "55" + dig}" style="border:1px solid #ccc;color:#222;font-weight:700;padding:6px 14px;border-radius:20px">Ligar</a></p>')
+    return (f'<article id="{c["id"]}" style="display:flex;flex-wrap:wrap;gap:18px;border:1px solid #e3e3e3;border-radius:10px;padding:16px;margin:0 0 18px;background:#fff{";opacity:.6" if vend else ""}">{img}'
+            f'<div style="flex:1 1 260px"><p class="evm" style="margin:0">{tag}<span>Publicado em {fdate(c["publicado"])}</span></p>'
+            f'<h2 style="font-size:20px;margin:6px 0 2px">{esc(c["titulo"])}</h2>{preco}{paragrafos(c["corpo"])}{contato}</div></article>')
+
+def pagina_classificados(cs, ns):
+    lista = ''.join(anuncio(c) for c in cs) or '<p>Nenhum anúncio no momento.</p>'
+    body = ('<h1 class="ptitle">Classificados</h1>'
+            '<p class="lead">Bikes, peças, acessórios e equipamentos à venda. A negociação é feita direto com o anunciante; '
+            'o Mountain Bike Brasília não intermedeia as vendas. Para anunciar, fale conosco na página de <a href="/contato/">Contato</a>.</p>' + lista)
+    og = cs[0].get('imagem') if cs else None
+    escreve('/classificados/', layout('Classificados', body, '/classificados/', ns, 'Classificados do Mountain Bike Brasília: bikes, peças, acessórios e equipamentos à venda.', og, 'classificados'))
 
 # ---------- álbuns de fotos novos (conteudo/fotos/*.json)
 def albuns():
@@ -311,9 +362,11 @@ def main():
     als = albuns()
     for a in als: pagina_album(a, ns)
     injeta('/midia/', bloco_midia(als), '<section class="yr" id="y', [], antes_de=True)
+    cs = classificados()
+    pagina_classificados(cs, ns)
     busca(ns)
-    sitemap([n['url'] for n in reversed(ns)] + extra + [a['url'] for a in als])
-    print(f'{len(ns)} notícias, {len(als)} álbuns novos, {len(evs)} eventos futuros. OK')
+    sitemap([n['url'] for n in reversed(ns)] + extra + [a['url'] for a in als] + ['/classificados/'])
+    print(f'{len(ns)} notícias, {len(als)} álbuns novos, {len(evs)} eventos futuros, {len(cs)} classificados. OK')
 
 if __name__ == '__main__':
     main()

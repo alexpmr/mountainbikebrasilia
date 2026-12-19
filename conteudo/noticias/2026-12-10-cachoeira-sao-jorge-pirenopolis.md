@@ -1,6 +1,6 @@
 ---
 titulo: "Passeio à Cachoeira São Jorge, em Pirenópolis, sai de Brasília no domingo (13/12)"
-publicado: 2026-12-10T14:00:00-03:00
+publicado: 2026-12-10T20:52:00-03:00
 assunto: eventos
 abrangencia: df
 imagem: /imagens/noticias/2026-12-10-cachoeira-sao-jorge-pirenopolis.jpg

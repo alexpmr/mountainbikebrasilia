@@ -18,6 +18,7 @@ O arquivo antigo (2012–2013) não muda. Conteúdo novo fica em `conteudo/` e �
 - **Notícia**: `conteudo/noticias/AAAA-MM-DD-slug.md` → página em `/noticias/slug/` (slug não pode repetir um post antigo), bloco "Notícias do ciclismo" no topo da Home, bloco "Mais recentes" em `/noticias/`, lista completa em `/noticias/atuais/`, busca e sitemap.
 - **Imagem**: foto da própria matéria em `imagens/noticias/<mesmo nome>.jpg` (ou SVG se não houver foto); o crédito vira link para a matéria (servida em `/imagens/noticias/`).
 - **Álbum de fotos**: `conteudo/fotos/slug.json` + imagens em `imagens/fotos/slug/` (`NN.jpg`, até 1600 px, e `thumbs/NN.jpg`, 480×360) → página em `/fotos/slug/` e cartão em "Novos álbuns" no topo de `/midia/#fotos`. JSON: `{"titulo": ..., "descricao": ..., "capa": "10.jpg", "fotos": [{"arquivo": "01.jpg", "legenda": ...}]}`. Diferente das galerias antigas (em `public_html/gallery`, fora do repositório), estas fotos ficam versionadas.
+- **Classificados**: `conteudo/classificados/AAAA-MM-DD-slug.md` com cabeçalho `titulo`, `preco`, `publicado`, `anunciante`, `telefone` (e opcionais `categoria`, `imagem`, `imagem_alt`, `vendido: sim`) + texto do anúncio; imagem em `imagens/classificados/` e miniatura em `imagens/classificados/thumbs/` → página `/classificados/` (mais novo primeiro, botões de WhatsApp e ligar). Para tirar do ar, apague o .md e rode `novas.py`.
 - **Calendário**: `conteudo/calendario.json` → `/calendario/` (eventos ficam só no Calendário, não na Home). Eventos com data (ou `fim`) já passada somem sozinhos.
 
 Formato da notícia:
