@@ -1,6 +1,6 @@
 ---
 titulo: "App brasileiro estima quanto de bateria a e-bike gasta em grandes subidas"
-publicado: 2026-12-11T08:22:00-03:00
+publicado: 2026-12-11T07:22:00-03:00
 assunto: equipamentos
 imagem: /imagens/noticias/2026-12-11-app-cimavelo-watts-ebike.jpg
 imagem_alt: Ciclista segura celular com o aplicativo CimaVelo mostrando perfil de subida em estrada de montanha

@@ -1,6 +1,6 @@
 ---
 titulo: "Copa Centro-Oeste de BMX reúne atletas de vários estados em Goiânia"
-publicado: 2026-12-11T08:24:00-03:00
+publicado: 2026-12-11T07:24:00-03:00
 assunto: competicoes
 imagem: /imagens/noticias/2026-12-11-copa-centro-oeste-bmx-goiania.jpg
 imagem_alt: Pilotos de BMX disputam curva na pista de terra, cercada de árvores, em Goiânia

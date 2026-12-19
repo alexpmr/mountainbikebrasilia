@@ -1,6 +1,6 @@
 ---
 titulo: "Mercado de bikes de alta performance pode crescer 20% em dois anos, diz executivo"
-publicado: 2026-12-11T08:23:00-03:00
+publicado: 2026-12-11T07:23:00-03:00
 assunto: mercado
 imagem: /imagens/noticias/2026-12-11-mercado-ciclismo-alta-performance.jpg
 imagem_alt: Ciclista comemora vitória em prova de estrada ao lado do entrevistado no estúdio do programa

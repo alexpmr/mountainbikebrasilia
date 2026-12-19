@@ -152,7 +152,7 @@ def tags(n):
 def cartao(n, big=False, k=26):
     dt = n['publicado']
     return (f'<article class="item{" big" if big else ""}"><a class="th" href="{n["url"]}" tabindex="-1" aria-hidden="true">{thumb(n)}</a><div class="tx">'
-            f'<p class="meta"><time datetime="{dt[:16]}">{fdatetime(dt)}</time></p>'
+            f'<p class="meta"><time datetime="{dt}">{fdatetime(dt)}</time></p>'
             f'<h2><a href="{n["url"]}">{esc(n["titulo"])}</a></h2>'
             f'<p class="ex">{esc(resumo(n, 38 if big else k))}</p><p class="tags">{tags(n)}</p></div></article>')
 def evmini(evs):
@@ -212,7 +212,7 @@ def pagina_noticia(n, ns, i):
     newer = ns[i - 1] if i > 0 else None
     pn = '<div class="prevnext">' + (f'<a class="pv" href="{older["url"]}"><small>‹ Anterior</small>{esc(older["titulo"])}</a>' if older else '<span></span>') + \
          (f'<a class="nx" href="{newer["url"]}"><small>Próxima ›</small>{esc(newer["titulo"])}</a>' if newer else '<span></span>') + '</div>'
-    body = (f'{cr}<article class="post"><h1>{esc(tit)}</h1><p class="meta"><time datetime="{dt[:16]}">{fdatetime(dt)}</time></p>'
+    body = (f'{cr}<article class="post"><h1>{esc(tit)}</h1><p class="meta"><time datetime="{dt}">{fdatetime(dt)}</time></p>'
             f'<p class="tags">{tags(n)}</p><div class="body">{fig}{paragrafos(n["corpo"])}{fonte}</div></article>{rel_html}{pn}')
     escreve(n['url'], layout(tit, body, n['url'], ns, resumo(n, 30), n.get('imagem'), 'noticias', 'article').replace('<html', MARCA + '<html', 1))
 
