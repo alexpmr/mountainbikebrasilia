@@ -11,4 +11,6 @@ fonte_data: 20/12/2026
 ---
 Vila Velha (ES) inaugurou no sábado (19) a nova orla de Ponta da Fruta. O trecho urbanizado tem 7,5 km e inclui uma ciclovia que conecta Nova Ponta da Fruta, Ponta da Fruta e Interlagos, no litoral sul do município.
 
-Além da ciclovia, a obra entregou calçadão, calçadas acessíveis e melhorias de pavimentação e drenagem. A intervenção foi realizada pela Prefeitura de Vila Velha em parceria com o governo do Espírito Santo.
+A inauguração reuniu moradores e participantes da corrida Circuito Vila Velha Sol e Mar. Além da ciclovia, a intervenção incluiu calçadas acessíveis e uma praça de mais de 6 mil m² em Nova Ponta da Fruta. Segundo a prefeitura, foram entregues mais de 5,5 km de calçadão e cerca de 7 km de pavimentação e drenagem.
+
+A obra foi feita pela Prefeitura de Vila Velha em parceria com o governo do Espírito Santo. O trecho é parte de um plano mais amplo de modernização da orla, que prevê intervenções ao longo de 32 km da frente marítima do município.
