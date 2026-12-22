@@ -1,5 +1,5 @@
 {
- "atualizado": "2026-12-20",
+ "atualizado": "2026-12-22",
  "proximos": [
   {
    "data": "2027-03-07",
@@ -168,60 +168,17 @@
    "incluido": "2026-12-13"
   },
   {
-   "data": "2026-12-19",
+   "data": "2027-03-07",
    "fim": null,
-   "quando": "Sáb, 19 de dezembro de 2026",
-   "nome": "BRM 200 km – Audax Goias",
-   "tipo": "Audax (BRM)",
-   "local": "GO",
-   "detalhe": "Brevet de 200 km organizado pelo clube Audax Goias (GO), homologado pelo Audax Club Parisien. Percurso, largada e inscrição com o clube organizador.",
-   "link": "http://audaxgoias.blogspot.com.br",
-   "fonte": "Randonneurs Brasil",
+   "quando": "Dom, 7 de março de 2027",
+   "nome": "UCI Gravel World Series Brasil 2027",
+   "tipo": "Gravel (classificatória para o Mundial UCI)",
+   "local": "Camboriú – SC (Instituto Federal Catarinense)",
+   "detalhe": "Gran Fondo de 100 km (1.642 m de subida) e Medio Fondo de cerca de 80 km, 90% em terra, com vagas para o Mundial de Gravel; Social Ride de 40 km sem classificação. Segundo lote de inscrições até 31/12.",
+   "link": "https://www.ucigravelbrasil.com.br",
+   "fonte": "Bikemagazine / Riders Sports",
    "df": false,
-   "grupo": "audax",
-   "incluido": "2026-12-09"
-  },
-  {
-   "data": "2026-12-19",
-   "fim": null,
-   "quando": "Sáb, 19 de dezembro de 2026",
-   "nome": "BRM 300 km – Audax Minas",
-   "tipo": "Audax (BRM)",
-   "local": "MG",
-   "detalhe": "Brevet de 300 km organizado pelo clube Audax Minas (MG), homologado pelo Audax Club Parisien. Percurso, largada e inscrição com o clube organizador.",
-   "link": "https://www.randonneursbrasil.org/calendario-2027/#dez26",
-   "fonte": "Randonneurs Brasil",
-   "df": false,
-   "grupo": "audax",
-   "incluido": "2026-12-09"
-  },
-  {
-   "data": "2026-12-19",
-   "fim": null,
-   "quando": "Sáb, 19 de dezembro de 2026",
-   "nome": "BRM 200 km – Randonneurs RS",
-   "tipo": "Audax (BRM)",
-   "local": "RS",
-   "detalhe": "Brevet de 200 km organizado pelo clube Randonneurs RS (RS), homologado pelo Audax Club Parisien. Percurso, largada e inscrição com o clube organizador.",
-   "link": "http://www.randonneurs.com.br",
-   "fonte": "Randonneurs Brasil",
-   "df": false,
-   "grupo": "audax",
-   "incluido": "2026-12-09"
-  },
-  {
-   "data": "2026-12-19",
-   "fim": null,
-   "quando": "Sáb, 19 de dezembro de 2026",
-   "nome": "BRM 300 km – UAI Randonneurs",
-   "tipo": "Audax (BRM)",
-   "local": "MG",
-   "detalhe": "Brevet de 300 km organizado pelo clube UAI Randonneurs (MG), homologado pelo Audax Club Parisien. Percurso, largada e inscrição com o clube organizador.",
-   "link": "http://www.uai.esp.br",
-   "fonte": "Randonneurs Brasil",
-   "df": false,
-   "grupo": "audax",
-   "incluido": "2026-12-09"
+   "incluido": "2026-12-19"
   },
   {
    "data": "2026-12-26",
@@ -2744,17 +2701,30 @@
    "incluido": "2026-12-09"
   },
   {
-   "data": "2027-03-07",
+   "data": "2027-09-19",
    "fim": null,
-   "quando": "Dom, 7 de março de 2027",
-   "nome": "UCI Gravel World Series Brasil 2027",
-   "tipo": "Gravel (classificatória para o Mundial UCI)",
-   "local": "Camboriú – SC (Instituto Federal Catarinense)",
-   "detalhe": "Gran Fondo de 100 km (1.642 m de subida) e Medio Fondo de cerca de 80 km, 90% em terra, com vagas para o Mundial de Gravel; Social Ride de 40 km sem classificação. Segundo lote de inscrições até 31/12.",
-   "link": "https://www.ucigravelbrasil.com.br",
-   "fonte": "Bikemagazine / Riders Sports",
+   "quando": "Dom, 19 de setembro de 2027",
+   "nome": "Campeonato Brasileiro de MTB Marathon 2027",
+   "tipo": "Maratona MTB (XCM)",
+   "local": "Acre (local da prova a confirmar)",
+   "detalhe": "Primeira edição no Acre, com data prevista pela federação estadual (FAC). Percursos de até 120 km conforme a categoria, do iniciante à elite; valores e prazos de inscrição serão divulgados em 2027.",
+   "link": "https://ge.globo.com/ac/noticia/2026/12/20/acre-vai-sediar-pela-1a-vez-campeonato-brasileiro-de-mtb-marathon-em-2027.ghtml",
+   "fonte": "ge Acre",
    "df": false,
-   "incluido": "2026-12-19"
+   "incluido": "2026-12-22"
+  },
+  {
+   "data": "2027-10-17",
+   "fim": null,
+   "quando": "Dom, 17 de outubro de 2027",
+   "nome": "Caminho das Águas – 2ª edição",
+   "tipo": "Passeio / cicloturismo",
+   "local": "Estrela – RS (Parque Princesa do Vale)",
+   "detalhe": "Data reservada pelos Riders Estrela para a segunda edição do passeio. Largada prevista às 6h; percurso e demais detalhes ainda serão divulgados.",
+   "link": "https://www.bikedosul.com.br/evento/344/caminho-das-aguas",
+   "fonte": "Bike do Sul",
+   "df": false,
+   "incluido": "2026-12-22"
   }
  ],
  "brasilia": [],
