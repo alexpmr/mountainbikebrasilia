@@ -1,6 +1,20 @@
 {
- "atualizado": "2026-12-28",
+ "atualizado": "2026-12-31",
  "proximos": [
+  {
+   "data": "2027-01-24",
+   "fim": null,
+   "quando": "Dom, 24 de janeiro de 2027, às 9h",
+   "nome": "8º Passeio Ciclístico de Papagaios",
+   "tipo": "Mountain bike / Cicloturismo",
+   "local": "Parque de Exposições e Eventos Hélio Filgueiras de Vasconcelos – Papagaios, MG",
+   "detalhe": "Cerca de 37 km de trilhas; concentração às 8h, inscrições gratuitas limitadas a 200 ciclistas.",
+   "link": "https://dwsportsonline.com.br/eventos/8o-passeio-ciclistico-de-papagaios",
+   "fonte": "Prefeitura Municipal de Papagaios (DW Sports)",
+   "df": false,
+   "incluido": "2026-12-31",
+   "imagem": "/imagens/noticias/2026-12-31-passeio-ciclistico-papagaios-2027.webp"
+  },
   {
    "data": "2027-01-24",
    "fim": null,
